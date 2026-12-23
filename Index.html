@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buku Interaktif Kimia Kelas X — Stoikiometri</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; padding: 0; font-size: 14px; line-height: 1.6; }
+
+    /* Clean fraction rendering without external math CDN */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.2em;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.35em 1px;
+      text-align: center;
+    }
+    .frac > span:last-child {
+      padding: 1px 0.35em 0;
+      text-align: center;
+    }
+
+    .chem-eq {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: -0.01em;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chapter-panel { display: none; }
+    .chapter-panel.active { display: block; }
+
+    .nav-btn.active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .nav-btn:not(.active):hover {
+      background-color: var(--secondary);
+    }
+    .chip-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .formula-box {
+      background-color: var(--secondary);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 0.625rem;
+    }
+    .soft-badge {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--secondary);
+      color: var(--foreground);
+    }
+    .status-ok {
+      border-color: var(--success) !important;
+      background-color: color-mix(in srgb, var(--success) 12%, transparent);
+    }
+    .status-err {
+      border-color: var(--error) !important;
+      background-color: color-mix(in srgb, var(--error) 12%, transparent);
+    }
+    .status-warn {
+      border-color: var(--warning) !important;
+      background-color: color-mix(in srgb, var(--warning) 14%, transparent);
+    }
+    .pill-ok {
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 45%, transparent);
+      background-color: color-mix(in srgb, var(--success) 12%, transparent);
+    }
+    .pill-err {
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+      background-color: color-mix(in srgb, var(--error) 12%, transparent);
+    }
+    .pill-warn {
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+      background-color: color-mix(in srgb, var(--warning) 14%, transparent);
+    }
+
+    /* Student manual Light / Dark mode overrides (default 'auto' uses host tokens) */
+    html[data-student-theme="light"] {
+      --background: #F6F7FB;
+      --sidebar: #FFFFFF;
+      --card: #FFFFFF;
+      --secondary: #EEF1F6;
+      --border: #D9DFE9;
+      --card-border: #D9DFE9;
+      --foreground: #172033;
+      --muted-foreground: #556178;
+      --primary: #1D4ED8;
+      --primary-foreground: #FFFFFF;
+      --success: #15803D;
+      --warning: #B45309;
+      --error: #B91C1C;
+      --chart-1: #2563EB;
+      --chart-2: #0891B2;
+      --chart-3: #D97706;
+      --chart-4: #7C3AED;
+      --chart-5: #DC2626;
+      --chart-6: #0D9488;
+    }
+    html[data-student-theme="dark"] {
+      --background: #0F141E;
+      --sidebar: #141B29;
+      --card: #182132;
+      --secondary: #222D42;
+      --border: #2F3C56;
+      --card-border: #2F3C56;
+      --foreground: #E8EEF9;
+      --muted-foreground: #9BAAC4;
+      --primary: #60A5FA;
+      --primary-foreground: #0B1220;
+      --success: #4ADE80;
+      --warning: #FBBF24;
+      --error: #F87171;
+      --chart-1: #60A5FA;
+      --chart-2: #22D3EE;
+      --chart-3: #FBBF24;
+      --chart-4: #A78BFA;
+      --chart-5: #F87171;
+      --chart-6: #2DD4BF;
+    }
+
+    .hots-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 45%, transparent);
+      background-color: color-mix(in srgb, var(--error) 12%, transparent);
+    }
+
+    .print-only { display: none; }
+
+    /* Print / Save PDF version: clean academic handout with all chapters */
+    @media print {
+      @page {
+        margin: 14mm 12mm;
+        size: A4 portrait;
+      }
+      html, body, html[data-student-theme="dark"] {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        --background: #FFFFFF !important;
+        --sidebar: #FFFFFF !important;
+        --card: #FFFFFF !important;
+        --secondary: #F3F4F6 !important;
+        --border: #CBD5E1 !important;
+        --card-border: #CBD5E1 !important;
+        --foreground: #111827 !important;
+        --muted-foreground: #475569 !important;
+        --primary: #1E3A8A !important;
+        --primary-foreground: #FFFFFF !important;
+        --success: #166534 !important;
+        --warning: #92400E !important;
+        --error: #991B1B !important;
+        font-size: 11px !important;
+        line-height: 1.45 !important;
+      }
+      aside, header, #cheat-drawer, #cheat-backdrop, .no-print,
+      .complete-btn, .hint-toggle, #quiz-filters, #quiz-reset-all,
+      #gen-new-btn, #gen-check-btn, #gen-answer, #gen-unit, #gen-feedback,
+      [data-goto], input[type="range"], #bal-select, #bal-hint-btn,
+      #bal-reset-btn, #bal-next-btn, #mr-calc-btn, .mr-preset,
+      .re-preset, #lp-reset, .hyd-preset, #hyd-heat-btn, #hyd-reset-btn {
+        display: none !important;
+      }
+      .print-only { display: block !important; }
+      main { width: 100% !important; max-width: none !important; }
+      main > div { max-width: none !important; padding: 0 !important; }
+      .chapter-panel {
+        display: block !important;
+        page-break-before: always;
+        break-before: page;
+        margin-top: 0 !important;
+      }
+      #panel-laws { page-break-before: auto; break-before: auto; }
+      .bg-\[var\(--card\)\], .formula-box, article {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+
+  <div class="print-only" style="border-bottom: 2px solid #1E3A8A; padding-bottom: 10px; margin-bottom: 16px;">
+    <div style="font-size: 20px; font-weight: 800; color: #1E3A8A;">Buku Ringkasan &amp; Latihan — Stoikiometri Kelas X</div>
+    <div style="font-size: 11px; color: #475569; margin-top: 2px;">Kimia SMA/MA · Hukum Dasar · Konsep Mol &amp; Pengenceran · Penyetaraan · Pereaksi Pembatas · RE/RM &amp; Hidrat · Bank Soal &amp; HOTS UTBK-SNBT</div>
+  </div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:shrink-0 border-r border-[var(--border)] bg-[var(--sidebar)] sticky top-0 h-screen">
+      <div class="p-5 border-b border-[var(--border)]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-sm bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">
+            Xe
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm leading-tight truncate">Stoikiometri Kelas X</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Buku Interaktif Kimia</div>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-[var(--muted-foreground)]">Progres Belajar</span>
+            <span id="sidebar-progress-text" class="font-semibold tabular">0%</span>
+          </div>
+          <div class="h-2 rounded-full bg-[var(--secondary)] overflow-hidden border border-[var(--border)]">
+            <div id="sidebar-progress-bar" class="h-full rounded-full transition-all duration-300" style="width:0%; background-color:var(--primary);"></div>
+          </div>
+        </div>
+      </div>
+
+      <nav id="desktop-nav" class="p-3 space-y-1 flex-1 overflow-y-auto" aria-label="Daftar Bab">
+        <!-- Populated by JS -->
+      </nav>
+
+      <div class="p-4 border-t border-[var(--border)] space-y-2">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="theme-toggle-desktop" type="button" class="px-2.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition flex items-center justify-center gap-1" title="Ganti mode tampilan">
+            <span id="theme-label-desktop">Mode: Auto</span>
+          </button>
+          <button id="print-pdf-desktop" type="button" class="px-2.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition flex items-center justify-center gap-1" title="Cetak atau simpan sebagai PDF">
+            <span>Cetak / PDF</span>
+          </button>
+        </div>
+        <button id="open-cheat-desktop" type="button" class="w-full px-3 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition flex items-center justify-between">
+          <span>Lembar Rumus Cepat</span>
+          <span class="text-[var(--muted-foreground)]">∑</span>
+        </button>
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] px-1">
+          <span>Skor Kuis: <strong id="sidebar-score" class="text-[var(--foreground)] tabular">0/16</strong></span>
+          <button id="reset-progress-btn" type="button" class="hover:underline">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile / Tablet Sticky Header -->
+    <header class="lg:hidden sticky top-0 z-30 bg-[var(--sidebar)] border-b border-[var(--border)]">
+      <div class="px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">
+            Xe
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm leading-tight truncate">Stoikiometri X</div>
+            <div class="text-xs text-[var(--muted-foreground)] tabular">Progres <span id="mobile-progress-text">0%</span> · Kuis <span id="mobile-score">0/16</span></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="theme-toggle-mobile" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)]" aria-label="Ganti tema">◐</button>
+          <button id="print-pdf-mobile" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)]" aria-label="Cetak PDF">PDF</button>
+          <button id="open-cheat-mobile" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">∑ Rumus</button>
+        </div>
+      </div>
+      <div id="mobile-nav" class="px-3 pb-2.5 flex gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap" role="tablist">
+        <!-- Populated by JS -->
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6">
+
+        <!-- ================= BAB 1: HUKUM DASAR KIMIA ================= -->
+        <section id="panel-laws" class="chapter-panel active fade-in space-y-6">
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="soft-badge font-semibold">Bab 1 dari 6</span>
+              <button data-complete="laws" type="button" class="complete-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] hover:bg-[var(--secondary)] transition">
+                Tandai Selesai
+              </button>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Hukum Dasar Kimia</h1>
+            <p class="mt-2 text-[var(--muted-foreground)]">
+              Fondasi stoikiometri: lima hukum empiris yang menjelaskan hubungan massa dan volume zat sebelum serta sesudah reaksi kimia.
+            </p>
+          </div>
+
+          <!-- Ringkasan Padat 5 Hukum -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-bold text-base">1. Kekekalan Massa (Lavoisier)</h2>
+                <span class="soft-badge text-xs">Massa</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+                Dalam sistem <strong>tertutup</strong>, massa zat sebelum reaksi sama dengan massa zat sesudah reaksi. Atom tidak diciptakan atau dimusnahkan, hanya ditata ulang.
+              </p>
+              <div class="formula-box px-3 py-2 text-xs sm:text-sm font-semibold chem-eq">
+                ∑m<sub>reaktan</sub> = ∑m<sub>produk</sub> + m<sub>sisa</sub>
+              </div>
+            </article>
+
+            <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-bold text-base">2. Perbandingan Tetap (Proust)</h2>
+                <span class="soft-badge text-xs">Massa</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+                Perbandingan massa unsur-unsur dalam suatu senyawa murni selalu <strong>tetap</strong>, tidak bergantung pada asal atau cara pembuatannya.
+              </p>
+              <div class="formula-box px-3 py-2 text-xs sm:text-sm chem-eq">
+                H<sub>2</sub>O → m<sub>H</sub> : m<sub>O</sub> = <strong>1 : 8</strong> &nbsp;|&nbsp; CO<sub>2</sub> → m<sub>C</sub> : m<sub>O</sub> = <strong>3 : 8</strong>
+              </div>
+            </article>
+
+            <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-bold text-base">3. Kelipatan Perbandingan (Dalton)</h2>
+                <span class="soft-badge text-xs">Massa</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+                Bila dua unsur membentuk lebih dari satu senyawa, dan massa salah satu unsur dibuat <strong>tetap</strong>, massa unsur lainnya berbanding sebagai <strong>bilangan bulat sederhana</strong>.
+              </p>
+              <div class="formula-box px-3 py-2 text-xs sm:text-sm chem-eq">
+                CO vs CO<sub>2</sub> (C tetap = 12 g) → O = 16 : 32 = <strong>1 : 2</strong>
+              </div>
+            </article>
+
+            <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-bold text-base">4. Perbandingan Volume (Gay-Lussac)</h2>
+                <span class="soft-badge text-xs">Gas (P, T tetap)</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+                Pada suhu dan tekanan sama, volume gas-gas yang bereaksi dan hasil reaksi berbanding sebagai <strong>koefisien reaksinya</strong> (bilangan bulat sederhana).
+              </p>
+              <div class="formula-box px-3 py-2 text-xs sm:text-sm chem-eq">
+                N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub> ⇒ V<sub>N₂</sub> : V<sub>H₂</sub> : V<sub>NH₃</sub> = <strong>1 : 3 : 2</strong>
+              </div>
+            </article>
+
+            <article class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2 md:col-span-2">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-bold text-base">5. Hipotesis Avogadro</h2>
+                <span class="soft-badge text-xs">Gas (P, T tetap)</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+                Pada <em>P</em> dan <em>T</em> yang sama, semua gas bervolume sama mengandung <strong>jumlah molekul (mol) yang sama</strong>. Akibatnya:
+                <span class="inline-flex items-center mx-1 font-semibold">
+                  <span class="frac"><span>V<sub>1</sub></span><span>V<sub>2</sub></span></span>
+                  =
+                  <span class="frac"><span>n<sub>1</sub></span><span>n<sub>2</sub></span></span>
+                  =
+                  <span class="frac"><span>koef<sub>1</sub></span><span>koef<sub>2</sub></span></span>
+                </span>
+              </p>
+            </article>
+          </div>
+
+          <!-- Simulasi 1: Lavoisier & Proust -->
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Simulasi 1 · Sistem Tertutup</div>
+                <h2 class="text-lg font-bold">Lab Hukum Lavoisier &amp; Proust (Sintesis H<sub>2</sub>O)</h2>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Atur massa H<sub>2</sub> dan O<sub>2</sub>. Perbandingan tetap reaksi H : O selalu <strong>1 : 8</strong>.</p>
+              </div>
+              <button id="lp-reset" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)]">Preset 4 g : 32 g</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                    <label for="lp-h">Massa Hidrogen (H<sub>2</sub>)</label>
+                    <span id="lp-h-val" class="tabular">4 g</span>
+                  </div>
+                  <input id="lp-h" type="range" min="1" max="12" step="0.5" value="4" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                    <label for="lp-o">Massa Oksigen (O<sub>2</sub>)</label>
+                    <span id="lp-o-val" class="tabular">40 g</span>
+                  </div>
+                  <input id="lp-o" type="range" min="4" max="80" step="1" value="40" class="w-full" />
+                </div>
+                <div id="lp-status" class="text-xs p-2.5 rounded-lg border"></div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-3">
+                <div class="text-xs font-semibold text-[var(--muted-foreground)]">Perbandingan Massa Sebelum vs Sesudah Reaksi</div>
+                <div class="space-y-2.5">
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <span>Sebelum (H<sub>2</sub> + O<sub>2</sub>)</span>
+                      <strong id="lp-total-in" class="tabular">44.0 g</strong>
+                    </div>
+                    <div id="lp-bar-in" class="h-6 rounded-md overflow-hidden flex border border-[var(--border)] bg-[var(--secondary)]"></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <span>Sesudah (H<sub>2</sub>O + Sisa)</span>
+                      <strong id="lp-total-out" class="tabular">44.0 g</strong>
+                    </div>
+                    <div id="lp-bar-out" class="h-6 rounded-md overflow-hidden flex border border-[var(--border)] bg-[var(--secondary)]"></div>
+                  </div>
+                </div>
+                <div id="lp-breakdown" class="grid grid-cols-3 gap-2 pt-1 text-center text-xs"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini Quiz Bab 1 -->
+          <div id="mini-quiz-laws" class="space-y-3"></div>
+
+          <div class="flex justify-end">
+            <button data-goto="mole" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+              Lanjut ke Bab 2: Konsep Mol →
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= BAB 2: Ar, Mr & KONSEP MOL ================= -->
+        <section id="panel-mole" class="chapter-panel fade-in space-y-6">
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="soft-badge font-semibold">Bab 2 dari 6</span>
+              <button data-complete="mole" type="button" class="complete-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] hover:bg-[var(--secondary)] transition">
+                Tandai Selesai
+              </button>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">A<sub>r</sub>, M<sub>r</sub> &amp; Konsep Mol</h1>
+            <p class="mt-2 text-[var(--muted-foreground)]">
+              Mol adalah "lusin-nya kimia": satuan pusat yang menghubungkan massa, jumlah partikel, volume gas, dan konsentrasi larutan.
+            </p>
+          </div>
+
+          <!-- Ringkasan Rumus Jembatan Mol -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <h2 class="font-bold text-sm">Massa ↔ Mol</h2>
+              <div class="formula-box p-3 text-sm flex items-center justify-center gap-2">
+                <span><strong>n</strong> =</span>
+                <span class="frac"><span>m (gram)</span><span>M<sub>r</sub> (g/mol)</span></span>
+                <span class="text-[var(--muted-foreground)]">|</span>
+                <span>m = n × M<sub>r</sub></span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">Dengan <strong>M<sub>r</sub> = ∑(jumlah atom × A<sub>r</sub>)</strong>. Untuk unsur tunggal, gunakan A<sub>r</sub>.</p>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <h2 class="font-bold text-sm">Jumlah Partikel ↔ Mol</h2>
+              <div class="formula-box p-3 text-sm flex items-center justify-center gap-2">
+                <span><strong>n</strong> =</span>
+                <span class="frac"><span>N (partikel)</span><span>6,02 × 10<sup>23</sup></span></span>
+                <span class="text-[var(--muted-foreground)]">|</span>
+                <span>N = n × L</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">Tetapan Avogadro <strong>L = 6,02 × 10<sup>23</sup></strong> partikel/mol (atom, molekul, atau ion).</p>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <h2 class="font-bold text-sm">Volume Gas ↔ Mol</h2>
+              <div class="formula-box p-3 text-xs sm:text-sm space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span><strong>STP</strong> (0°C, 1 atm):</span>
+                  <span class="chem-eq font-semibold">V = n × 22,4 L</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span><strong>RTP</strong> (25°C, 1 atm):</span>
+                  <span class="chem-eq font-semibold">V = n × 24 L</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span><strong>Gas Ideal</strong> (P, T bebas):</span>
+                  <span class="chem-eq font-semibold">P·V = n·R·T</span>
+                </div>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">R = 0,082 L·atm/(mol·K), T dalam Kelvin (T = °C + 273).</p>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <h2 class="font-bold text-sm">Molaritas Larutan ↔ Mol</h2>
+              <div class="formula-box p-3 text-sm flex items-center justify-center gap-2">
+                <span><strong>M</strong> =</span>
+                <span class="frac"><span>n (mol)</span><span>V (liter)</span></span>
+                <span class="text-[var(--muted-foreground)]">|</span>
+                <span>n = M × V</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">Pengenceran larutan: <strong>M<sub>1</sub>·V<sub>1</sub> = M<sub>2</sub>·V<sub>2</sub></strong> (jumlah mol zat terlarut tetap).</p>
+            </div>
+          </div>
+
+          <!-- Daftar Ar Penting -->
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-2">Tabel A<sub>r</sub> Penting yang Sering Muncul</div>
+            <div id="ar-chips" class="flex flex-wrap gap-1.5 text-xs"></div>
+          </div>
+
+          <!-- Simulasi 2: Kalkulator Mr Otomatis -->
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Simulasi 2 · Parser Rumus Kimia</div>
+              <h2 class="text-lg font-bold">Kalkulator M<sub>r</sub> &amp; Komposisi Persen Massa</h2>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Ketik rumus kimia (mendukung tanda kurung &amp; hidrat dengan titik, mis. <code>Ca(OH)2</code>, <code>Al2(SO4)3</code>, <code>CuSO4.5H2O</code>).</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="mr-input" type="text" value="Ca(OH)2" placeholder="Contoh: H2SO4 atau Al2(SO4)3" class="flex-1 px-3.5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-mono text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              <button id="mr-calc-btn" type="button" class="px-4 py-2.5 rounded-lg text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">Hitung M<sub>r</sub></button>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <span class="text-xs text-[var(--muted-foreground)] self-center mr-1">Coba:</span>
+              <button data-mr="H2O" type="button" class="mr-preset soft-badge hover:bg-[var(--card)]">H2O</button>
+              <button data-mr="CO2" type="button" class="mr-preset soft-badge hover:bg-[var(--card)]">CO2</button>
+              <button data-mr="H2SO4" type="button" class="mr-preset soft-badge hover:bg-[var(--card)]">H2SO4</button>
+              <button data-mr="C6H12O6" type="button" class="mr-preset soft-badge hover:bg-[var(--card)]">C6H12O6</button>
+              <button data-mr="Al2(SO4)3" type="button" class="mr-preset soft-badge hover:bg-[var(--card)]">Al2(SO4)3</button>
+              <button data-mr="CuSO4.5H2O" type="button" class="mr-preset soft-badge hover:bg-[var(--card)]">CuSO4.5H2O</button>
+            </div>
+
+            <div id="mr-output" class="space-y-3"></div>
+          </div>
+
+          <!-- Simulasi 3: Jembatan Mol Interaktif -->
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Simulasi 3 · Konverter Multi-Satuan</div>
+              <h2 class="text-lg font-bold">Jembatan Mol Interaktif</h2>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Pilih zat, masukkan salah satu besaran, dan lihat semua konversi lainnya beserta rumusnya secara instan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="text-xs font-semibold block">
+                Zat Kimia
+                <select id="mb-substance" class="mt-1 w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm font-normal">
+                  <option value="18|H₂O">Air — H₂O (Mr = 18)</option>
+                  <option value="44|CO₂" selected>Karbon Dioksida — CO₂ (Mr = 44)</option>
+                  <option value="32|O₂">Oksigen — O₂ (Mr = 32)</option>
+                  <option value="17|NH₃">Amonia — NH₃ (Mr = 17)</option>
+                  <option value="58.5|NaCl">Natrium Klorida — NaCl (Mr = 58,5)</option>
+                  <option value="98|H₂SO₄">Asam Sulfat — H₂SO₄ (Mr = 98)</option>
+                  <option value="180|C₆H₁₂O₆">Glukosa — C₆H₁₂O₆ (Mr = 180)</option>
+                </select>
+              </label>
+
+              <label class="text-xs font-semibold block">
+                Besaran Diketahui
+                <select id="mb-mode" class="mt-1 w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm font-normal">
+                  <option value="mass" selected>Massa (gram)</option>
+                  <option value="mol">Jumlah Mol (mol)</option>
+                  <option value="stp">Volume STP (liter)</option>
+                  <option value="rtp">Volume RTP (liter)</option>
+                  <option value="particles">Jumlah Partikel (×10²³)</option>
+                </select>
+              </label>
+
+              <label class="text-xs font-semibold block">
+                <span id="mb-val-label">Nilai Input (gram)</span>
+                <input id="mb-input" type="number" step="any" min="0" value="22" class="mt-1 w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm font-normal tabular" />
+              </label>
+            </div>
+
+            <div id="mb-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+            <div id="mb-formula-log" class="formula-box p-3 text-xs sm:text-sm space-y-1"></div>
+          </div>
+
+          <!-- Simulasi 3B: Lab Pengenceran & Pencampuran Larutan -->
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Simulasi 3B · Molaritas &amp; Larutan</div>
+                <h2 class="text-lg font-bold">Lab Pengenceran &amp; Pencampuran Larutan</h2>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+                  Saat air ditambahkan, <strong>jumlah mol zat terlarut tetap</strong> — hanya volume total yang naik dan konsentrasi turun.
+                </p>
+              </div>
+              <div class="flex gap-1.5" role="tablist">
+                <button id="dil-tab-dilute" type="button" class="dil-tab chip-active px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)]">Pengenceran</button>
+                <button id="dil-tab-mix" type="button" class="dil-tab px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)]">Pencampuran</button>
+              </div>
+            </div>
+
+            <div class="formula-box p-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+              <span><strong>Pengenceran:</strong> <code class="chem-eq">M₁·V₁ = M₂·V₂</code> &nbsp;|&nbsp; <code class="chem-eq">V_air = V₂ − V₁</code></span>
+              <span><strong>Campuran:</strong> <span class="inline-flex items-center font-semibold">M<sub>camp</sub> = <span class="frac"><span>M₁V₁ + M₂V₂</span><span>V₁ + V₂</span></span></span></span>
+            </div>
+
+            <!-- Mode Pengenceran -->
+            <div id="dil-panel-dilute" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <div class="p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                    <label for="dil-m1">Molaritas Awal (M₁)</label>
+                    <span id="dil-m1-val" class="tabular">2,0 M</span>
+                  </div>
+                  <input id="dil-m1" type="range" min="0.2" max="4.0" step="0.1" value="2.0" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                    <label for="dil-v1">Volume Awal (V₁)</label>
+                    <span id="dil-v1-val" class="tabular">100 mL</span>
+                  </div>
+                  <input id="dil-v1" type="range" min="25" max="500" step="25" value="100" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                    <label for="dil-vadd">Air Ditambahkan (V<sub>air</sub>)</label>
+                    <span id="dil-vadd-val" class="tabular">300 mL</span>
+                  </div>
+                  <input id="dil-vadd" type="range" min="0" max="900" step="25" value="300" class="w-full" />
+                </div>
+                <div id="dil-calc-log" class="text-xs p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1"></div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-3">
+                <div class="flex items-end justify-around gap-4 min-h-[168px]">
+                  <div class="text-center space-y-1.5">
+                    <div id="dil-beaker-1" class="relative mx-auto w-24 h-32 rounded-b-xl border-2 border-t-0 overflow-hidden flex items-end" style="border-color:var(--muted-foreground);">
+                      <div id="dil-liq-1" class="w-full transition-all duration-300" style="height:30%; background:var(--chart-1); opacity:0.85;"></div>
+                    </div>
+                    <div class="text-xs font-bold">Awal (M₁)</div>
+                    <div id="dil-cap-1" class="text-xs text-[var(--muted-foreground)] tabular">2,0 M · 100 mL</div>
+                  </div>
+                  <div class="self-center text-xs font-bold text-[var(--muted-foreground)]">+H₂O →</div>
+                  <div class="text-center space-y-1.5">
+                    <div id="dil-beaker-2" class="relative mx-auto w-28 h-32 rounded-b-xl border-2 border-t-0 overflow-hidden flex items-end" style="border-color:var(--muted-foreground);">
+                      <div id="dil-liq-2" class="w-full transition-all duration-300" style="height:75%; background:var(--chart-1); opacity:0.3;"></div>
+                    </div>
+                    <div class="text-xs font-bold">Akhir (M₂)</div>
+                    <div id="dil-cap-2" class="text-xs font-semibold tabular">0,50 M · 400 mL</div>
+                  </div>
+                </div>
+                <div id="dil-metrics" class="grid grid-cols-3 gap-2 text-center text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Mode Pencampuran -->
+            <div id="dil-panel-mix" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <div class="p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1"><label for="mix-m1">M₁</label><span id="mix-m1-val" class="tabular">1,0 M</span></div>
+                    <input id="mix-m1" type="range" min="0.2" max="4.0" step="0.2" value="1.0" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1"><label for="mix-v1">V₁</label><span id="mix-v1-val" class="tabular">100 mL</span></div>
+                    <input id="mix-v1" type="range" min="50" max="500" step="50" value="100" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1"><label for="mix-m2">M₂</label><span id="mix-m2-val" class="tabular">3,0 M</span></div>
+                    <input id="mix-m2" type="range" min="0.2" max="4.0" step="0.2" value="3.0" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1"><label for="mix-v2">V₂</label><span id="mix-v2-val" class="tabular">150 mL</span></div>
+                    <input id="mix-v2" type="range" min="50" max="500" step="50" value="150" class="w-full" />
+                  </div>
+                </div>
+                <div id="mix-calc-log" class="text-xs p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1"></div>
+              </div>
+              <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-3 text-center">
+                <div class="text-xs font-semibold text-[var(--muted-foreground)]">Hasil Pencampuran Dua Larutan Sejenis</div>
+                <div id="mix-result-cards" class="grid grid-cols-3 gap-2 text-xs"></div>
+                <div id="mix-visual-bar" class="h-6 rounded-md overflow-hidden flex border border-[var(--border)] bg-[var(--secondary)]"></div>
+                <div class="text-xs text-[var(--muted-foreground)]">Perbandingan kontribusi mol n₁ vs n₂ dalam campuran akhir</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="mini-quiz-mole" class="space-y-3"></div>
+
+          <div class="flex flex-wrap justify-between gap-2">
+            <button data-goto="laws" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold border border-[var(--border)] hover:bg-[var(--secondary)]">← Bab 1</button>
+            <button data-goto="balancing" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Lanjut ke Bab 3: Penyetaraan Reaksi →</button>
+          </div>
+        </section>
+
+        <!-- ================= BAB 3: PERSAMAAN REAKSI ================= -->
+        <section id="panel-balancing" class="chapter-panel fade-in space-y-6">
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="soft-badge font-semibold">Bab 3 dari 6</span>
+              <button data-complete="balancing" type="button" class="complete-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] hover:bg-[var(--secondary)] transition">
+                Tandai Selesai
+              </button>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Persamaan Reaksi &amp; Penyetaraan</h1>
+            <p class="mt-2 text-[var(--muted-foreground)]">
+              Reaksi setara adalah syarat mutlak sebelum menghitung mol. Ingat: hanya <strong>koefisien</strong> (angka di depan rumus) yang boleh diubah, <strong>indeks</strong> tidak boleh!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <h2 class="font-bold text-sm">Strategi Cepat: Urutan KAHO</h2>
+              <ol class="text-xs sm:text-sm text-[var(--muted-foreground)] list-decimal list-inside space-y-1">
+                <li><strong>K</strong>ation / logam dulu (Fe, Al, Na, Mg, Ca, …)</li>
+                <li><strong>A</strong>nion / nonlogam selain H dan O (C, S, N, Cl, …)</li>
+                <li><strong>H</strong>idrogen (setarakan berikutnya)</li>
+                <li><strong>O</strong>ksigen (setarakan paling akhir sebagai pengecek!)</li>
+              </ol>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <h2 class="font-bold text-sm">Simbol Wujud Zat</h2>
+              <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm pt-1">
+                <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]"><code>(s)</code> — padat (<em>solid</em>)</div>
+                <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]"><code>(l)</code> — cair murni (<em>liquid</em>)</div>
+                <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]"><code>(g)</code> — gas</div>
+                <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]"><code>(aq)</code> — larutan berair (<em>aqueous</em>)</div>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">Makna koefisien = perbandingan <strong>mol</strong> (dan volume khusus gas pada P, T sama).</p>
+            </div>
+          </div>
+
+          <!-- Simulasi 4: Lab Penyetaraan Reaksi -->
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Simulasi 4 · Latihan Timbangan Atom</div>
+                <h2 class="text-lg font-bold">Lab Penyetaraan Persamaan Reaksi</h2>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Ubah koefisien tiap zat sampai jumlah setiap jenis atom di sisi kiri dan kanan sama persis.</p>
+              </div>
+              <select id="bal-select" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold"></select>
+            </div>
+
+            <!-- Interactive equation row -->
+            <div id="bal-equation" class="p-4 sm:p-5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex flex-wrap items-center justify-center gap-2 sm:gap-3"></div>
+
+            <!-- Atom balance tracker -->
+            <div id="bal-atoms" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div id="bal-banner" class="text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg border"></div>
+              <div class="flex gap-2">
+                <button id="bal-hint-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] hover:bg-[var(--secondary)]">Petunjuk</button>
+                <button id="bal-reset-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] hover:bg-[var(--secondary)]">Reset</button>
+                <button id="bal-next-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Soal Berikutnya →</button>
+              </div>
+            </div>
+            <div id="bal-hint-box" class="hidden text-xs p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"></div>
+          </div>
+
+          <div id="mini-quiz-balancing" class="space-y-3"></div>
+
+          <div class="flex flex-wrap justify-between gap-2">
+            <button data-goto="mole" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold border border-[var(--border)] hover:bg-[var(--secondary)]">← Bab 2</button>
+            <button data-goto="limiting" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Lanjut ke Bab 4: Pereaksi Pembatas →</button>
+          </div>
+        </section>
+
+        <!-- ================= BAB 4: PEREAKSI PEMBATAS & MRS ================= -->
+        <section id="panel-limiting" class="chapter-panel fade-in space-y-6">
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="soft-badge font-semibold">Bab 4 dari 6</span>
+              <button data-complete="limiting" type="button" class="complete-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] hover:bg-[var(--secondary)] transition">
+                Tandai Selesai
+              </button>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Pereaksi Pembatas &amp; Tabel MRS</h1>
+            <p class="mt-2 text-[var(--muted-foreground)]">
+              Ketika dua reaktan dicampurkan tidak sesuai perbandingan koefisien, salah satunya akan <strong>habis lebih dulu</strong> dan membatasi jumlah produk yang terbentuk.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--muted-foreground)]">Langkah 1</div>
+              <h2 class="font-bold text-sm">Setarakan &amp; Ubah ke Mol</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Semua data massa/volume/partikel reaktan wajib diubah menjadi satuan <strong>mol</strong> terlebih dulu.</p>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--muted-foreground)]">Langkah 2</div>
+              <h2 class="font-bold text-sm">Cari Pereaksi Pembatas (PP)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Hitung <span class="font-semibold chem-eq">n<sub>awal</sub> / koef</span> setiap reaktan. Nilai <strong>terkecil</strong> adalah PP (habis bereaksi).</p>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-1.5">
+              <div class="text-xs font-bold uppercase text-[var(--muted-foreground)]">Langkah 3</div>
+              <h2 class="font-bold text-sm">Susun Tabel MRS</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Baris <strong>R (Reaksi)</strong> selalu sebanding koefisien, memakai nilai <em>x</em> = (n<sub>PP</sub> / koef<sub>PP</sub>).</p>
+            </div>
+          </div>
+
+          <div class="formula-box p-3.5 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+            <span><strong>Persentase Hasil (% Yield):</strong></span>
+            <span class="inline-flex items-center font-semibold">
+              % Yield =
+              <span class="frac"><span>Hasil Aktual (percobaan)</span><span>Hasil Teoritis (hitungan)</span></span>
+              × 100%
+            </span>
+          </div>
+
+          <!-- Simulasi 5: Simulator Pereaksi Pembatas & MRS -->
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Simulasi 5 · Visualisasi Molekul &amp; MRS</div>
+                <h2 class="text-lg font-bold">Simulator Pereaksi Pembatas</h2>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Geser jumlah molekul/mol awal reaktan untuk melihat langsung siapa yang habis duluan dan sisa yang tertinggal.</p>
+              </div>
+              <select id="lim-reaction" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold">
+                <option value="nh3">N₂ + 3H₂ → 2NH₃ (Haber-Bosch)</option>
+                <option value="h2o">2H₂ + O₂ → 2H₂O (Sintesis Air)</option>
+                <option value="ch4">CH₄ + 2O₂ → CO₂ + 2H₂O (Pembakaran)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)]">
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                  <label id="lim-a-label" for="lim-a">Mol Awal N₂</label>
+                  <span id="lim-a-val" class="tabular">3 mol</span>
+                </div>
+                <input id="lim-a" type="range" min="1" max="10" step="1" value="3" class="w-full" />
+                <div id="lim-a-ratio" class="text-xs text-[var(--muted-foreground)] mt-1 tabular"></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                  <label id="lim-b-label" for="lim-b">Mol Awal H₂</label>
+                  <span id="lim-b-val" class="tabular">6 mol</span>
+                </div>
+                <input id="lim-b" type="range" min="1" max="12" step="1" value="6" class="w-full" />
+                <div id="lim-b-ratio" class="text-xs text-[var(--muted-foreground)] mt-1 tabular"></div>
+              </div>
+            </div>
+
+            <div id="lim-verdict" class="text-xs sm:text-sm p-3 rounded-xl border"></div>
+
+            <!-- Visual molecules -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-2">Sebelum Reaksi (Wadah Awal)</div>
+                <div id="lim-viz-before" class="flex flex-wrap gap-1.5 min-h-[56px] content-start"></div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-2">Sesudah Reaksi (Produk + Sisa)</div>
+                <div id="lim-viz-after" class="flex flex-wrap gap-1.5 min-h-[56px] content-start"></div>
+              </div>
+            </div>
+
+            <!-- MRS Table -->
+            <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
+              <table id="lim-mrs-table" class="w-full text-xs sm:text-sm text-center border-collapse"></table>
+            </div>
+          </div>
+
+          <div id="mini-quiz-limiting" class="space-y-3"></div>
+
+          <div class="flex flex-wrap justify-between gap-2">
+            <button data-goto="balancing" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold border border-[var(--border)] hover:bg-[var(--secondary)]">← Bab 3</button>
+            <button data-goto="empirical" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Lanjut ke Bab 5: RE, RM &amp; Kadar →</button>
+          </div>
+        </section>
+
+        <!-- ================= BAB 5: RE, RM & KADAR UNSUR ================= -->
+        <section id="panel-empirical" class="chapter-panel fade-in space-y-6">
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="soft-badge font-semibold">Bab 5 dari 6</span>
+              <button data-complete="empirical" type="button" class="complete-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] hover:bg-[var(--secondary)] transition">
+                Tandai Selesai
+              </button>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Rumus Empiris, Rumus Molekul &amp; Kadar</h1>
+            <p class="mt-2 text-[var(--muted-foreground)]">
+              Menentukan identitas rumus kimia senyawa dari data persen massa atau pembakaran, serta menghitung kadar unsur dan air kristal (hidrat).
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <h2 class="font-bold text-sm">Kadar Unsur (%)</h2>
+              <div class="formula-box p-2.5 text-xs flex items-center justify-center">
+                <span>%X =</span>
+                <span class="frac"><span>n<sub>X</sub> · A<sub>r,X</sub></span><span>M<sub>r</sub> senyawa</span></span>
+                <span>× 100%</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">Total persentase seluruh unsur dalam senyawa murni = 100%.</p>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <h2 class="font-bold text-sm">Rumus Empiris (RE)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Perbandingan mol <strong>paling sederhana</strong> dari unsur-unsur penyusun senyawa.</p>
+              <div class="formula-box p-2.5 text-xs chem-eq">
+                mol A : mol B : mol C<br />(bagi semua dengan mol terkecil)
+              </div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+              <h2 class="font-bold text-sm">Rumus Molekul (RM)</h2>
+              <div class="formula-box p-2.5 text-xs flex items-center justify-center">
+                <span><strong>RM = (RE)<sub>n</sub></strong> &nbsp;|&nbsp; n =</span>
+                <span class="frac"><span>M<sub>r</sub> senyawa</span><span>M<sub>r</sub> RE</span></span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">Contoh: RE = CH<sub>2</sub>O (M<sub>r</sub>=30), bila M<sub>r</sub>=180 → n=6 → RM = <strong>C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></strong>.</p>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-bold text-sm sm:text-base">Air Kristal (Hidrat) &amp; Analisis Pemanasan</h2>
+              <span class="soft-badge text-xs">Sering Muncul di UTBK</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+              <strong>Hidrat</strong> adalah garam padat yang mengikat sejumlah molekul air (<strong>x</strong>) dalam kisi kristalnya. Saat dipanaskan, air menguap dan menyisakan <strong>garam anhidrat</strong>:
+            </p>
+            <div class="formula-box p-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+              <code class="chem-eq font-semibold">CuSO₄·xH₂O (s) → CuSO₄ (s) + xH₂O (g)</code>
+              <span class="inline-flex items-center font-semibold">
+                x =
+                <span class="frac"><span>mol H₂O menguap</span><span>mol garam anhidrat</span></span>
+              </span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
+              <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]"><strong>CuSO₄·5H₂O</strong><br><span class="text-[var(--muted-foreground)]">Terusi (biru → putih)</span></div>
+              <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]"><strong>MgSO₄·7H₂O</strong><br><span class="text-[var(--muted-foreground)]">Garam Epsom</span></div>
+              <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]"><strong>Na₂CO₃·10H₂O</strong><br><span class="text-[var(--muted-foreground)]">Soda cuci</span></div>
+              <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]"><strong>CaSO₄·2H₂O</strong><br><span class="text-[var(--muted-foreground)]">Gipsum</span></div>
+            </div>
+          </div>
+
+          <!-- Simulasi 6: Penentu RE & RM -->
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Simulasi 6 · Senyawa Organik (C, H, O)</div>
+                <h2 class="text-lg font-bold">Kalkulator Rumus Empiris &amp; Molekul</h2>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Masukkan massa (gram) atau persen massa C, H, dan O serta M<sub>r</sub> senyawa untuk melihat langkah penentuan RE &amp; RM.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button data-re="40,6.67,53.33,180" type="button" class="re-preset soft-badge hover:bg-[var(--card)]">Glukosa</button>
+                <button data-re="40,6.67,53.33,60" type="button" class="re-preset soft-badge hover:bg-[var(--card)]">Asam Asetat</button>
+                <button data-re="52.17,13.04,34.78,46" type="button" class="re-preset soft-badge hover:bg-[var(--card)]">Etanol</button>
+                <button data-re="80,20,0,30" type="button" class="re-preset soft-badge hover:bg-[var(--card)]">Etana</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <label class="text-xs font-semibold block">C (% / gram)
+                <input id="re-c" type="number" step="any" min="0" value="40" class="mt-1 w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm tabular" />
+              </label>
+              <label class="text-xs font-semibold block">H (% / gram)
+                <input id="re-h" type="number" step="any" min="0" value="6.67" class="mt-1 w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm tabular" />
+              </label>
+              <label class="text-xs font-semibold block">O (% / gram)
+                <input id="re-o" type="number" step="any" min="0" value="53.33" class="mt-1 w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm tabular" />
+              </label>
+              <label class="text-xs font-semibold block">M<sub>r</sub> Senyawa
+                <input id="re-mr" type="number" step="any" min="1" value="180" class="mt-1 w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm tabular" />
+              </label>
+            </div>
+
+            <div id="re-output" class="space-y-3"></div>
+          </div>
+
+          <!-- Simulasi 7: Lab Pemanasan Air Kristal (Hidrat) -->
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Simulasi 7 · Eksperimen Cawan Porselen</div>
+                <h2 class="text-lg font-bold">Lab Pemanasan Air Kristal (Hidrat)</h2>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Pilih garam hidrat, atur massa awal, lalu geser pemanasan untuk menguapkan air kristal dan menentukan nilai <strong>x</strong>.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button data-hyd="cuso4" type="button" class="hyd-preset chip-active text-xs font-semibold px-2.5 py-1 rounded-full border border-[var(--border)]">CuSO₄·5H₂O</button>
+                <button data-hyd="mgso4" type="button" class="hyd-preset text-xs font-semibold px-2.5 py-1 rounded-full border border-[var(--border)]">MgSO₄·7H₂O</button>
+                <button data-hyd="na2co3" type="button" class="hyd-preset text-xs font-semibold px-2.5 py-1 rounded-full border border-[var(--border)]">Na₂CO₃·10H₂O</button>
+                <button data-hyd="caso4" type="button" class="hyd-preset text-xs font-semibold px-2.5 py-1 rounded-full border border-[var(--border)]">CaSO₄·2H₂O</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <div class="p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                    <label for="hyd-mass">Massa Sampel Hidrat Awal</label>
+                    <span id="hyd-mass-val" class="tabular">24,95 g</span>
+                  </div>
+                  <input id="hyd-mass" type="range" min="10" max="50" step="0.5" value="25" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                    <label for="hyd-heat">Progres Pemanasan (Uap Air Keluar)</label>
+                    <span id="hyd-heat-val" class="tabular">100%</span>
+                  </div>
+                  <input id="hyd-heat" type="range" min="0" max="100" step="5" value="100" class="w-full" />
+                </div>
+                <div class="flex gap-2">
+                  <button id="hyd-reset-btn" type="button" class="flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)]">Dinginkan (0%)</button>
+                  <button id="hyd-heat-btn" type="button" class="flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Panaskan Penuh (100%)</button>
+                </div>
+                <div id="hyd-step-log" class="text-xs p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1"></div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-3 text-center">
+                <!-- SVG crucible animation -->
+                <svg id="hyd-svg" viewBox="0 0 240 140" class="w-full max-w-[240px] mx-auto" role="img" aria-label="Ilustrasi cawan porselen pemanasan garam hidrat">
+                  <!-- Steam puffs -->
+                  <g id="hyd-steam" opacity="0.7">
+                    <circle cx="95" cy="36" r="8" fill="var(--muted-foreground)" opacity="0.28"/>
+                    <circle cx="120" cy="24" r="11" fill="var(--muted-foreground)" opacity="0.24"/>
+                    <circle cx="145" cy="34" r="9" fill="var(--muted-foreground)" opacity="0.28"/>
+                    <text x="120" y="18" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-weight="600">H₂O (g) ↑</text>
+                  </g>
+                  <!-- Crucible dish -->
+                  <path d="M55 62 L185 62 L166 100 L74 100 Z" fill="var(--card)" stroke="var(--border)" stroke-width="2.5"/>
+                  <!-- Crystals inside -->
+                  <path id="hyd-crystals" d="M68 62 Q95 46 120 50 Q145 46 172 62 Z" fill="#2563EB"/>
+                  <!-- Tripod -->
+                  <line x1="65" y1="100" x2="175" y2="100" stroke="var(--muted-foreground)" stroke-width="3"/>
+                  <line x1="78" y1="100" x2="64" y2="132" stroke="var(--muted-foreground)" stroke-width="2.5"/>
+                  <line x1="162" y1="100" x2="176" y2="132" stroke="var(--muted-foreground)" stroke-width="2.5"/>
+                  <!-- Burner flame -->
+                  <g id="hyd-flame" opacity="0.9">
+                    <path d="M120 103 C131 114 130 128 120 132 C110 128 109 114 120 103 Z" fill="var(--warning)"/>
+                    <path d="M120 112 C125 119 124 126 120 129 C116 126 115 119 120 112 Z" fill="var(--error)"/>
+                  </g>
+                </svg>
+                <div id="hyd-metrics" class="grid grid-cols-3 gap-2 text-xs"></div>
+                <div id="hyd-result-badge" class="text-xs font-semibold p-2 rounded-lg border pill-ok"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="mini-quiz-empirical" class="space-y-3"></div>
+
+          <div class="flex flex-wrap justify-between gap-2">
+            <button data-goto="limiting" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold border border-[var(--border)] hover:bg-[var(--secondary)]">← Bab 4</button>
+            <button data-goto="quiz" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Masuk Bank Latihan Soal →</button>
+          </div>
+        </section>
+
+        <!-- ================= BAB 6: BANK LATIHAN SOAL & GENERATOR ================= -->
+        <section id="panel-quiz" class="chapter-panel fade-in space-y-6">
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="soft-badge font-semibold">Bab 6 dari 6 · Evaluasi</span>
+              <button data-complete="quiz" type="button" class="complete-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)] hover:bg-[var(--secondary)] transition">
+                Tandai Selesai
+              </button>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Bank Latihan Soal Interaktif</h1>
+            <p class="mt-2 text-[var(--muted-foreground)]">
+              10 soal pilihan ganda kelas X + <strong>6 soal HOTS / UTBK-SNBT</strong> lengkap dengan petunjuk &amp; pembahasan bertahap, ditambah generator soal numerik acak tanpa batas.
+            </p>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--border)]">
+              <div class="flex flex-wrap gap-1.5" id="quiz-filters">
+                <button data-qfilter="all" type="button" class="qfilter-btn chip-active text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)]">Semua (16)</button>
+                <button data-qfilter="hots" type="button" class="qfilter-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)]">HOTS / UTBK (6)</button>
+                <button data-qfilter="laws" type="button" class="qfilter-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)]">Hukum Dasar</button>
+                <button data-qfilter="mole" type="button" class="qfilter-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)]">Konsep Mol</button>
+                <button data-qfilter="limiting" type="button" class="qfilter-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)]">Reaksi &amp; PP</button>
+                <button data-qfilter="empirical" type="button" class="qfilter-btn text-xs font-semibold px-3 py-1.5 rounded-full border border-[var(--border)]">RE/RM &amp; Hidrat</button>
+              </div>
+              <div class="flex items-center gap-2 text-xs font-semibold">
+                <span class="soft-badge tabular">Skor: <span id="quiz-score-banner">0/16</span></span>
+                <button id="quiz-reset-all" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)]">Ulangi</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Generator Soal Numerik Acak -->
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 sm:p-6 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Latihan Numerik Tak Terbatas</div>
+                <h2 class="text-lg font-bold">Generator Soal Hitungan Acak</h2>
+              </div>
+              <button id="gen-new-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">↻ Soal Baru</button>
+            </div>
+            <div id="gen-question" class="p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-sm font-medium"></div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="gen-answer" type="number" step="any" placeholder="Ketik angka jawabanmu..." class="flex-1 px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm tabular focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              <span id="gen-unit" class="self-center text-xs font-semibold text-[var(--muted-foreground)] px-2"></span>
+              <button id="gen-check-btn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]">Cek Jawaban</button>
+            </div>
+            <div id="gen-feedback" class="hidden text-xs sm:text-sm p-3.5 rounded-xl border"></div>
+          </div>
+
+          <!-- List 10 Soal PG -->
+          <div id="quiz-list" class="space-y-4"></div>
+
+          <div class="flex justify-start">
+            <button data-goto="empirical" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold border border-[var(--border)] hover:bg-[var(--secondary)]">← Bab 5</button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Lembar Rumus Cepat Modal/Drawer -->
+  <div id="cheat-backdrop" class="hidden fixed inset-0 z-40" style="background-color: rgba(0,0,0,0.45);"></div>
+  <aside id="cheat-drawer" class="hidden fixed right-0 top-0 bottom-0 z-50 w-full max-w-md bg-[var(--card)] border-l border-[var(--border)] flex flex-col">
+    <div class="p-4 border-b border-[var(--border)] flex items-center justify-between">
+      <div>
+        <h2 class="font-bold text-base">Lembar Rumus Cepat</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">Ringkasan seluruh rumus Stoikiometri Kelas X</p>
+      </div>
+      <button id="close-cheat-btn" type="button" class="w-8 h-8 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] font-bold">×</button>
+    </div>
+    <div class="p-4 overflow-y-auto space-y-3 text-xs sm:text-sm flex-1">
+      <div class="formula-box p-3 space-y-1">
+        <div class="font-bold">Hukum Dasar</div>
+        <div>• Lavoisier: <code>∑m reaktan = ∑m produk</code></div>
+        <div>• Gay-Lussac &amp; Avogadro: <code>V₁/V₂ = n₁/n₂ = koef₁/koef₂</code> (P, T tetap)</div>
+      </div>
+      <div class="formula-box p-3 space-y-1">
+        <div class="font-bold">Konsep Mol</div>
+        <div>• <code>n = m / M<sub>r</sub></code></div>
+        <div>• <code>n = N / (6,02 × 10<sup>23</sup>)</code></div>
+        <div>• <code>n = V / 22,4</code> (STP: 0°C, 1 atm)</div>
+        <div>• <code>n = V / 24</code> (RTP: 25°C, 1 atm)</div>
+        <div>• <code>P · V = n · R · T</code> (R = 0,082)</div>
+        <div>• <code>M = n / V(L)</code> &nbsp;|&nbsp; <code>M₁V₁ = M₂V₂</code></div>
+      </div>
+      <div class="formula-box p-3 space-y-1">
+        <div class="font-bold">Pereaksi Pembatas &amp; Yield</div>
+        <div>• PP = reaktan dengan <code>n<sub>awal</sub> / koefisien</code> terkecil</div>
+        <div>• <code>% Yield = (Aktual / Teoritis) × 100%</code></div>
+      </div>
+      <div class="formula-box p-3 space-y-1">
+        <div class="font-bold">RE, RM, Kadar &amp; Hidrat</div>
+        <div>• <code>%X = (n<sub>X</sub> · A<sub>r,X</sub> / M<sub>r</sub>) × 100%</code></div>
+        <div>• <code>RM = (RE)<sub>n</sub></code>, dengan <code>n = M<sub>r</sub> senyawa / M<sub>r</sub> RE</code></div>
+        <div>• Hidrat: <code>x = mol H₂O / mol anhidrat</code></div>
+      </div>
+      <div class="formula-box p-3 space-y-1">
+        <div class="font-bold">A<sub>r</sub> Standar</div>
+        <div class="chem-eq">H=1, C=12, N=14, O=16, Na=23, Mg=24, Al=27, P=31, S=32, Cl=35.5, K=39, Ca=40, Fe=56, Cu=63.5</div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      // ================== CONSTANTS ==================
+      const AR = {
+        H: 1, He: 4, Li: 7, B: 11, C: 12, N: 14, O: 16, F: 19,
+        Na: 23, Mg: 24, Al: 27, Si: 28, P: 31, S: 32, Cl: 35.5,
+        K: 39, Ca: 40, Fe: 56, Cu: 63.5, Zn: 65, Br: 80, Ag: 108, I: 127, Ba: 137
+      };
+
+      const CHAPTERS = [
+        { id: "laws", num: "1", title: "Hukum Dasar Kimia", short: "Hukum Dasar" },
+        { id: "mole", num: "2", title: "Ar, Mr & Konsep Mol", short: "Konsep Mol" },
+        { id: "balancing", num: "3", title: "Penyetaraan Reaksi", short: "Penyetaraan" },
+        { id: "limiting", num: "4", title: "Pereaksi Pembatas", short: "Pembatas" },
+        { id: "empirical", num: "5", title: "RE, RM & Hidrat", short: "RE/RM & Hidrat" },
+        { id: "quiz", num: "6", title: "Latihan & HOTS", short: "Kuis (16)" }
+      ];
+
+      const BANK_QUESTIONS = [
+        {
+          id: "q1", topic: "laws",
+          q: "Serbuk magnesium bermassa 24 g direaksikan tepat habis dengan 16 g gas oksigen dalam wadah tertutup membentuk magnesium oksida (MgO). Berapakah massa MgO yang terbentuk?",
+          opts: ["32 g", "36 g", "40 g", "48 g"], ans: 2,
+          hint: "Gunakan Hukum Lavoisier: massa total reaktan = massa total produk.",
+          exp: "Dalam wadah tertutup, m(MgO) = m(Mg) + m(O₂) = 24 g + 16 g = <strong>40 g</strong>."
+        },
+        {
+          id: "q2", topic: "laws",
+          q: "Perbandingan massa hidrogen dan oksigen dalam air (H₂O) adalah 1 : 8. Jika 5 g gas H₂ direaksikan dengan 32 g gas O₂, berapa massa air yang terbentuk dan sisa reaktannya?",
+          opts: ["37 g air, tanpa sisa", "36 g air, sisa 1 g H₂", "36 g air, sisa 1 g O₂", "32 g air, sisa 5 g H₂"], ans: 1,
+          hint: "Cek berapa gram H₂ yang tepat bereaksi dengan 32 g O₂ memakai rasio 1 : 8.",
+          exp: "Untuk 32 g O₂ dibutuhkan H₂ = (1/8) × 32 g = 4 g H₂. Jadi O₂ habis, air terbentuk = 4 g + 32 g = <strong>36 g</strong>, dan tersisa 5 − 4 = <strong>1 g H₂</strong>."
+        },
+        {
+          id: "q3", topic: "laws",
+          q: "Pada suhu dan tekanan tertentu, 6 L gas nitrogen (N₂) bereaksi sempurna dengan gas hidrogen membentuk gas amonia: N₂(g) + 3H₂(g) → 2NH₃(g). Berapa volume NH₃ yang dihasilkan?",
+          opts: ["6 L", "9 L", "12 L", "18 L"], ans: 2,
+          hint: "Hukum Gay-Lussac: perbandingan volume gas = perbandingan koefisien reaksi.",
+          exp: "Koefisien NH₃ : N₂ = 2 : 1. Maka V(NH₃) = (2/1) × 6 L = <strong>12 L</strong>."
+        },
+        {
+          id: "q4", topic: "mole",
+          q: "Berapakah massa molekul relatif (Mr) dari kalsium hidroksida, Ca(OH)₂? (Ar Ca=40, O=16, H=1)",
+          opts: ["57", "58", "74", "97"], ans: 2,
+          hint: "Kalikan setiap unsur di dalam tanda kurung dengan indeks 2.",
+          exp: "Mr Ca(OH)₂ = 40 + 2×(16 + 1) = 40 + 34 = <strong>74</strong>."
+        },
+        {
+          id: "q5", topic: "mole",
+          q: "Berapakah volume 8,8 gram gas CO₂ pada keadaan standar (STP: 0°C, 1 atm)? (Ar C=12, O=16)",
+          opts: ["2,24 L", "4,48 L", "5,60 L", "11,2 L"], ans: 1,
+          hint: "Cari mol CO₂ dulu (n = m/Mr), lalu kalikan 22,4 L/mol.",
+          exp: "Mr CO₂ = 44. n = 8,8 / 44 = 0,2 mol. Volume STP = 0,2 × 22,4 L = <strong>4,48 L</strong>."
+        },
+        {
+          id: "q6", topic: "mole",
+          q: "Berapa gram NaOH (Mr = 40) yang dibutuhkan untuk membuat 250 mL larutan NaOH 0,4 M?",
+          opts: ["2 g", "4 g", "8 g", "16 g"], ans: 1,
+          hint: "Ubah 250 mL menjadi 0,25 L, hitung n = M × V, lalu m = n × Mr.",
+          exp: "n = 0,4 mol/L × 0,25 L = 0,1 mol. Massa NaOH = 0,1 × 40 = <strong>4 g</strong>."
+        },
+        {
+          id: "q7", topic: "limiting",
+          q: "Koefisien setara berturut-turut untuk reaksi pembakaran propana a C₃H₈ + b O₂ → c CO₂ + d H₂O adalah …",
+          opts: ["1, 3, 3, 4", "1, 5, 3, 4", "2, 5, 6, 8", "1, 4, 3, 4"], ans: 1,
+          hint: "Setarakan C dulu (3), lalu H (4 H₂O), terakhir hitung total O di kanan.",
+          exp: "C: c = 3. H: 8 = 2d → d = 4. O di kanan = 3×2 + 4×1 = 10 → b = 5. Jadi koefisiennya <strong>1, 5, 3, 4</strong>."
+        },
+        {
+          id: "q8", topic: "limiting",
+          q: "Sebanyak 2 mol N₂ dicampurkan dengan 3 mol H₂ menurut reaksi N₂ + 3H₂ → 2NH₃. Zat pereaksi pembatas dan mol NH₃ yang terbentuk adalah …",
+          opts: ["N₂ pembatas; 4 mol NH₃", "H₂ pembatas; 2 mol NH₃", "H₂ pembatas; 3 mol NH₃", "Habis keduanya; 2 mol NH₃"], ans: 1,
+          hint: "Bandingkan nilai n/koefisien untuk N₂ dan H₂. Nilai terkecil adalah pembatas.",
+          exp: "N₂: 2/1 = 2. H₂: 3/3 = 1 (lebih kecil → <strong>H₂ pembatas</strong>). Mol NH₃ = (2/3) × 3 = <strong>2 mol</strong>."
+        },
+        {
+          id: "q9", topic: "empirical",
+          q: "Suatu senyawa tersusun atas 40% C, 6,67% H, dan 53,33% O (Ar C=12, H=1, O=16). Jika Mr senyawa = 60, rumus molekulnya adalah …",
+          opts: ["CH₂O", "C₂H₄O₂", "C₃H₆O₃", "C₂H₆O"], ans: 1,
+          hint: "Cari RE dulu dari rasio mol C : H : O, lalu hitung n = Mr / Mr(RE).",
+          exp: "mol C = 40/12 = 3,33; H = 6,67/1 = 6,67; O = 53,33/16 = 3,33. Rasio = 1 : 2 : 1 → RE = CH₂O (Mr=30). n = 60/30 = 2 → RM = <strong>C₂H₄O₂</strong>."
+        },
+        {
+          id: "q10", topic: "empirical",
+          q: "Berapakah persentase massa nitrogen (N) dalam urea, CO(NH₂)₂? (Ar C=12, O=16, N=14, H=1)",
+          opts: ["23,3%", "35,0%", "46,7%", "52,1%"], ans: 2,
+          hint: "Ada 2 atom N dalam CO(NH₂)₂. Bagi (2 × 14) dengan Mr urea, kali 100%.",
+          exp: "Mr CO(NH₂)₂ = 12 + 16 + 2×(14 + 2) = 60. %N = (28 / 60) × 100% = <strong>46,7%</strong>."
+        },
+        // ---- 6 SOAL HOTS / UTBK-SNBT ----
+        {
+          id: "h1", topic: "laws", hots: true,
+          q: "Pada suhu dan tekanan tertentu, pembakaran sempurna 2 L gas hidrokarbon C<sub>x</sub>H<sub>y</sub> memerlukan tepat 7 L gas O₂ dan menghasilkan 4 L gas CO₂ serta uap air. Rumus molekul hidrokarbon tersebut adalah …",
+          opts: ["CH₄", "C₂H₄", "C₂H₆", "C₃H₈"], ans: 2,
+          hint: "Bagi semua volume dengan 2 agar koefisien CₓHᵧ = 1, lalu setarakan atom C, O, dan H.",
+          exp: "Rasio koefisien = 1 C<sub>x</sub>H<sub>y</sub> + 3,5 O₂ → 2 CO₂ + z H₂O.<br>C: x = 2. O: 7 = 4 + z → z = 3. H: y = 2z = 6. Maka rumusnya <strong>C₂H₆ (etana)</strong>."
+        },
+        {
+          id: "h2", topic: "empirical", hots: true,
+          q: "Sebanyak 24,95 g kristal terusi (CuSO₄·xH₂O) dipanaskan kuat hingga semua air kristalnya menguap dan menyisakan 15,95 g padatan putih CuSO₄. (Mr CuSO₄ = 159,5; H₂O = 18). Nilai x adalah …",
+          opts: ["3", "4", "5", "7"], ans: 2,
+          hint: "Massa H₂O = massa hidrat awal − massa anhidrat. Lalu bandingkan mol H₂O dengan mol CuSO₄.",
+          exp: "m(H₂O) = 24,95 − 15,95 = 9,0 g → n(H₂O) = 9/18 = 0,5 mol.<br>n(CuSO₄) = 15,95/159,5 = 0,1 mol.<br>x = 0,5 / 0,1 = <strong>5</strong> (CuSO₄·5H₂O)."
+        },
+        {
+          id: "h3", topic: "mole", hots: true,
+          q: "Seorang siswa mencampurkan 100 mL larutan HCl 0,6 M dengan 150 mL larutan HCl 0,2 M, kemudian mengencerkannya dengan air hingga volume total 500 mL. Berapa molaritas larutan HCl akhir?",
+          opts: ["0,12 M", "0,18 M", "0,24 M", "0,36 M"], ans: 1,
+          hint: "Hitung total mmol HCl (M₁V₁ + M₂V₂), lalu bagi dengan volume akhir 500 mL.",
+          exp: "n<sub>total</sub> = (100 × 0,6) + (150 × 0,2) = 60 + 30 = 90 mmol.<br>M<sub>akhir</sub> = 90 mmol / 500 mL = <strong>0,18 M</strong>."
+        },
+        {
+          id: "h4", topic: "limiting", hots: true,
+          q: "Batu kapur bermassa 25 g mengandung 80% massa CaCO₃ murni. Pemanasan sempurna: CaCO₃(s) → CaO(s) + CO₂(g). Jika padatan CaO yang benar-benar terkumpul hanya 8,4 g, berapa persen hasil (% yield) reaksi tersebut? (Mr CaCO₃=100, CaO=56)",
+          opts: ["60%", "68%", "75%", "84%"], ans: 2,
+          hint: "Cari dulu massa CaCO₃ murni (80% × 25 g), hitung CaO teoritis, lalu bagi aktual dengan teoritis.",
+          exp: "m(CaCO₃ murni) = 0,8 × 25 = 20 g → n = 0,2 mol.<br>m(CaO teoritis) = 0,2 × 56 = 11,2 g.<br>% yield = (8,4 / 11,2) × 100% = <strong>75%</strong>."
+        },
+        {
+          id: "h5", topic: "laws", hots: true,
+          q: "Pada P dan T yang sama, 1 L gas X memiliki massa 1,5 g, sedangkan 2 L gas O₂ memiliki massa 3,2 g (Mr O₂ = 32). Massa molekul relatif (Mr) gas X adalah …",
+          opts: ["15", "28", "30", "44"], ans: 2,
+          hint: "Gunakan Hipotesis Avogadro: n₁/V₁ = n₂/V₂ pada suhu dan tekanan sama.",
+          exp: "n(O₂) = 3,2 / 32 = 0,1 mol (untuk 2 L).<br>Maka untuk 1 L gas X: n(X) = (1/2) × 0,1 = 0,05 mol.<br>Mr X = m / n = 1,5 / 0,05 = <strong>30</strong>."
+        },
+        {
+          id: "h6", topic: "limiting", hots: true,
+          q: "Sebanyak 50 mL larutan H₂SO₄ 0,2 M direaksikan dengan 50 mL larutan NaOH 0,2 M: H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O. Zat dan jumlah mmol yang tersisa setelah reaksi adalah …",
+          opts: ["Habis tepat tanpa sisa", "5 mmol H₂SO₄", "5 mmol NaOH", "2,5 mmol H₂SO₄"], ans: 1,
+          hint: "Cari mmol awal masing-masing (M × mL), lalu bagi dengan koefisien untuk menentukan pereaksi pembatas.",
+          exp: "n(H₂SO₄) = 50×0,2 = 10 mmol; n(NaOH) = 50×0,2 = 10 mmol.<br>Uji PP: H₂SO₄ = 10/1 = 10; NaOH = 10/2 = 5 (<strong>NaOH habis</strong>).<br>H₂SO₄ bereaksi = 5 mmol → sisa = 10 − 5 = <strong>5 mmol H₂SO₄</strong>."
+        }
+      ];
+
+      // ================== STATE ==================
+      const STORE_KEY = "stoikiometri_x_v2";
+      let state = {
+        chapter: "laws",
+        completed: {},
+        answers: {},
+        theme: "auto"
+      };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || localStorage.getItem("stoikiometri_x_v1") || "{}");
+        if (saved && typeof saved === "object") {
+          state = { ...state, ...saved };
+        }
+      } catch (_) {}
+
+      function saveState() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      // ================== THEME SWITCHER & PRINT PDF ==================
+      const THEME_ORDER = ["auto", "light", "dark"];
+      const THEME_LABELS = { auto: "Mode: Auto", light: "Mode: Terang", dark: "Mode: Gelap" };
+      function applyTheme(mode) {
+        state.theme = mode || "auto";
+        if (state.theme === "auto") {
+          document.documentElement.removeAttribute("data-student-theme");
+        } else {
+          document.documentElement.setAttribute("data-student-theme", state.theme);
+        }
+        const dl = document.getElementById("theme-label-desktop");
+        if (dl) dl.textContent = THEME_LABELS[state.theme] || "Mode: Auto";
+        saveState();
+      }
+      function cycleTheme() {
+        const next = THEME_ORDER[(THEME_ORDER.indexOf(state.theme) + 1) % THEME_ORDER.length];
+        applyTheme(next);
+      }
+
+      // ================== NAVIGATION & PROGRESS ==================
+      function buildNav() {
+        const dNav = document.getElementById("desktop-nav");
+        const mNav = document.getElementById("mobile-nav");
+        dNav.innerHTML = "";
+        mNav.innerHTML = "";
+
+        CHAPTERS.forEach((ch) => {
+          const done = !!state.completed[ch.id];
+          const active = state.chapter === ch.id;
+
+          const db = document.createElement("button");
+          db.type = "button";
+          db.className = `nav-btn w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition ${active ? "active font-semibold" : ""}`;
+          db.innerHTML = `
+            <span class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 border ${active ? "border-transparent" : "border-[var(--border)] bg-[var(--background)]"}">${done ? "✓" : ch.num}</span>
+            <span class="truncate flex-1">${ch.title}</span>
+          `;
+          db.addEventListener("click", () => goTo(ch.id));
+          dNav.appendChild(db);
+
+          const mb = document.createElement("button");
+          mb.type = "button";
+          mb.className = `nav-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] shrink-0 ${active ? "active border-transparent" : "bg-[var(--card)]"}`;
+          mb.textContent = `${done ? "✓ " : ch.num + ". "}${ch.short}`;
+          mb.addEventListener("click", () => goTo(ch.id));
+          mNav.appendChild(mb);
+        });
+
+        const doneCount = CHAPTERS.filter((c) => state.completed[c.id]).length;
+        const pct = Math.round((doneCount / CHAPTERS.length) * 100);
+        document.getElementById("sidebar-progress-text").textContent = pct + "%";
+        document.getElementById("sidebar-progress-bar").style.width = pct + "%";
+        document.getElementById("mobile-progress-text").textContent = pct + "%";
+
+        // Update complete buttons inside panels
+        document.querySelectorAll(".complete-btn").forEach((btn) => {
+          const id = btn.dataset.complete;
+          const isDone = !!state.completed[id];
+          btn.textContent = isDone ? "✓ Bab Selesai" : "Tandai Selesai";
+          btn.classList.toggle("pill-ok", isDone);
+        });
+
+        updateScoreUI();
+      }
+
+      function updateScoreUI() {
+        const total = BANK_QUESTIONS.length;
+        let correct = 0;
+        BANK_QUESTIONS.forEach((q) => {
+          if (state.answers[q.id] === q.ans) correct++;
+        });
+        document.getElementById("sidebar-score").textContent = `${correct}/${total}`;
+        document.getElementById("mobile-score").textContent = `${correct}/${total}`;
+        const b = document.getElementById("quiz-score-banner");
+        if (b) b.textContent = `${correct}/${total}`;
+      }
+
+      function goTo(chId) {
+        state.chapter = chId;
+        saveState();
+        document.querySelectorAll(".chapter-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === "panel-" + chId);
+        });
+        buildNav();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll("[data-goto]").forEach((btn) => {
+        btn.addEventListener("click", () => goTo(btn.dataset.goto));
+      });
+      document.querySelectorAll(".complete-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.complete;
+          state.completed[id] = !state.completed[id];
+          saveState();
+          buildNav();
+        });
+      });
+      document.getElementById("reset-progress-btn").addEventListener("click", () => {
+        state = { chapter: state.chapter, completed: {}, answers: {} };
+        saveState();
+        buildNav();
+        renderAllQuizzes();
+      });
+
+      // Cheat sheet drawer
+      const cheatDrawer = document.getElementById("cheat-drawer");
+      const cheatBackdrop = document.getElementById("cheat-backdrop");
+      function toggleCheat(open) {
+        cheatDrawer.classList.toggle("hidden", !open);
+        cheatBackdrop.classList.toggle("hidden", !open);
+      }
+      document.getElementById("open-cheat-desktop").addEventListener("click", () => toggleCheat(true));
+      document.getElementById("open-cheat-mobile").addEventListener("click", () => toggleCheat(true));
+      document.getElementById("close-cheat-btn").addEventListener("click", () => toggleCheat(false));
+      cheatBackdrop.addEventListener("click", () => toggleCheat(false));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleCheat(false); });
+
+      // ================== SIMULASI 1: LAVOISIER & PROUST ==================
+      const lpH = document.getElementById("lp-h");
+      const lpO = document.getElementById("lp-o");
+      function updateLP() {
+        const hIn = parseFloat(lpH.value);
+        const oIn = parseFloat(lpO.value);
+        document.getElementById("lp-h-val").textContent = hIn.toFixed(1).replace(".0", "") + " g";
+        document.getElementById("lp-o-val").textContent = oIn.toFixed(0) + " g";
+
+        // Ratio H:O = 1:8
+        const hReact = Math.min(hIn, oIn / 8);
+        const oReact = hReact * 8;
+        const h2o = hReact + oReact;
+        const hLeft = Math.max(0, hIn - hReact);
+        const oLeft = Math.max(0, oIn - oReact);
+        const totalIn = hIn + oIn;
+        const totalOut = h2o + hLeft + oLeft;
+
+        document.getElementById("lp-total-in").textContent = totalIn.toFixed(1) + " g";
+        document.getElementById("lp-total-out").textContent = totalOut.toFixed(1) + " g";
+
+        const pH = (hIn / totalIn) * 100;
+        const pO = (oIn / totalIn) * 100;
+        document.getElementById("lp-bar-in").innerHTML = `
+          <div style="width:${pH}%; background:var(--chart-1);" title="H₂: ${hIn} g"></div>
+          <div style="width:${pO}%; background:var(--chart-2);" title="O₂: ${oIn} g"></div>
+        `;
+
+        const pW = (h2o / totalOut) * 100;
+        const pHL = (hLeft / totalOut) * 100;
+        const pOL = (oLeft / totalOut) * 100;
+        document.getElementById("lp-bar-out").innerHTML = `
+          <div style="width:${pW}%; background:var(--success);" title="H₂O: ${h2o.toFixed(1)} g"></div>
+          ${hLeft > 0 ? `<div style="width:${pHL}%; background:var(--chart-1); opacity:0.55;" title="Sisa H₂: ${hLeft.toFixed(1)} g"></div>` : ""}
+          ${oLeft > 0 ? `<div style="width:${pOL}%; background:var(--chart-2); opacity:0.55;" title="Sisa O₂: ${oLeft.toFixed(1)} g"></div>` : ""}
+        `;
+
+        const status = document.getElementById("lp-status");
+        if (Math.abs(hLeft) < 0.01 && Math.abs(oLeft) < 0.01) {
+          status.className = "text-xs p-2.5 rounded-lg border pill-ok";
+          status.innerHTML = `<strong>Tepat bereaksi habis!</strong> Rasio H : O = 1 : 8 menghasilkan <strong>${h2o.toFixed(1)} g H₂O</strong> tanpa sisa.`;
+        } else if (hLeft > 0) {
+          status.className = "text-xs p-2.5 rounded-lg border pill-warn";
+          status.innerHTML = `O₂ habis lebih dulu (pembatas). Tersisa <strong>${hLeft.toFixed(1)} g H₂</strong>. Total massa tetap <strong>${totalOut.toFixed(1)} g</strong>.`;
+        } else {
+          status.className = "text-xs p-2.5 rounded-lg border pill-warn";
+          status.innerHTML = `H₂ habis lebih dulu (pembatas). Tersisa <strong>${oLeft.toFixed(1)} g O₂</strong>. Total massa tetap <strong>${totalOut.toFixed(1)} g</strong>.`;
+        }
+
+        document.getElementById("lp-breakdown").innerHTML = `
+          <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">H₂O Terbentuk</div>
+            <div class="font-bold tabular">${h2o.toFixed(1)} g</div>
+          </div>
+          <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Sisa H₂</div>
+            <div class="font-bold tabular">${hLeft.toFixed(1)} g</div>
+          </div>
+          <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Sisa O₂</div>
+            <div class="font-bold tabular">${oLeft.toFixed(1)} g</div>
+          </div>
+        `;
+      }
+      lpH.addEventListener("input", updateLP);
+      lpO.addEventListener("input", updateLP);
+      document.getElementById("lp-reset").addEventListener("click", () => {
+        lpH.value = 4; lpO.value = 32; updateLP();
+      });
+
+      // ================== AR CHIPS ==================
+      const arChips = document.getElementById("ar-chips");
+      ["H","C","N","O","Na","Mg","Al","S","Cl","K","Ca","Fe","Cu"].forEach((el) => {
+        const s = document.createElement("span");
+        s.className = "soft-badge tabular";
+        s.innerHTML = `<strong>${el}</strong> = ${AR[el]}`;
+        arChips.appendChild(s);
+      });
+
+      // ================== SIMULASI 2: PARSER MR ==================
+      function parseFormulaPart(str) {
+        const stack = [{}];
+        let i = 0;
+        while (i < str.length) {
+          const ch = str[i];
+          if (ch === "(" || ch === "[") {
+            stack.push({});
+            i++;
+          } else if (ch === ")" || ch === "]") {
+            i++;
+            let numStr = "";
+            while (i < str.length && /\d/.test(str[i])) numStr += str[i++];
+            const mult = numStr ? parseInt(numStr, 10) : 1;
+            if (stack.length < 2) throw new Error("Tanda kurung tidak cocok.");
+            const top = stack.pop();
+            const cur = stack[stack.length - 1];
+            for (const el in top) cur[el] = (cur[el] || 0) + top[el] * mult;
+          } else if (/[A-Z]/.test(ch)) {
+            let sym = ch; i++;
+            while (i < str.length && /[a-z]/.test(str[i])) sym += str[i++];
+            let numStr = "";
+            while (i < str.length && /\d/.test(str[i])) numStr += str[i++];
+            const count = numStr ? parseInt(numStr, 10) : 1;
+            if (!(sym in AR)) throw new Error(`Unsur "${sym}" tidak ada di tabel Ar standar.`);
+            const cur = stack[stack.length - 1];
+            cur[sym] = (cur[sym] || 0) + count;
+          } else if (/\s/.test(ch)) {
+            i++;
+          } else {
+            throw new Error(`Karakter tidak dikenali: "${ch}".`);
+          }
+        }
+        if (stack.length !== 1) throw new Error("Tanda kurung belum ditutup.");
+        return stack[0];
+      }
+
+      function parseChemicalFormula(input) {
+        const clean = input.trim().replace(/·/g, ".").replace(/•/g, ".");
+        if (!clean) throw new Error("Masukkan rumus kimia terlebih dahulu.");
+        const parts = clean.split(".");
+        const total = {};
+        parts.forEach((p) => {
+          const trimmed = p.trim();
+          const m = trimmed.match(/^(\d+)(.*)$/);
+          const coeff = m ? parseInt(m[1], 10) : 1;
+          const body = m ? m[2] : trimmed;
+          const sub = parseFormulaPart(body);
+          for (const el in sub) total[el] = (total[el] || 0) + sub[el] * coeff;
+        });
+        return total;
+      }
+
+      const CHART_COLORS = ["var(--chart-1)","var(--chart-2)","var(--chart-3)","var(--chart-4)","var(--chart-5)","var(--chart-6)"];
+      function runMrCalc() {
+        const raw = document.getElementById("mr-input").value;
+        const out = document.getElementById("mr-output");
+        try {
+          const counts = parseChemicalFormula(raw);
+          const entries = Object.entries(counts);
+          if (!entries.length) throw new Error("Rumus kosong.");
+          const mr = entries.reduce((sum, [el, n]) => sum + AR[el] * n, 0);
+
+          const barsHtml = entries.map(([el, n], idx) => {
+            const pct = ((AR[el] * n) / mr) * 100;
+            return `<div style="width:${pct}%; background:${CHART_COLORS[idx % CHART_COLORS.length]};" title="${el}: ${pct.toFixed(1)}%"></div>`;
+          }).join("");
+
+          const rowsHtml = entries.map(([el, n], idx) => {
+            const contrib = AR[el] * n;
+            const pct = (contrib / mr) * 100;
+            return `
+              <tr class="border-t border-[var(--border)]">
+                <td class="py-2 px-3 text-left font-semibold flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background:${CHART_COLORS[idx % CHART_COLORS.length]};"></span>${el}
+                </td>
+                <td class="py-2 px-3 tabular">${n}</td>
+                <td class="py-2 px-3 tabular">${AR[el]}</td>
+                <td class="py-2 px-3 tabular font-semibold">${contrib}</td>
+                <td class="py-2 px-3 tabular">${pct.toFixed(1)}%</td>
+              </tr>
+            `;
+          }).join("");
+
+          out.innerHTML = `
+            <div class="p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm">Senyawa: <strong class="chem-eq">${raw.trim()}</strong></div>
+              <div class="text-xl font-bold tabular">M<sub>r</sub> = ${Number(mr.toFixed(2))} <span class="text-xs font-normal text-[var(--muted-foreground)]">g/mol</span></div>
+            </div>
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)] mb-1">Komposisi Persentase Massa</div>
+              <div class="h-5 rounded-md overflow-hidden flex border border-[var(--border)] bg-[var(--secondary)]">${barsHtml}</div>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
+              <table class="w-full text-xs sm:text-sm text-center border-collapse">
+                <thead class="bg-[var(--secondary)] text-[var(--muted-foreground)]">
+                  <tr>
+                    <th class="py-2 px-3 text-left">Unsur</th>
+                    <th class="py-2 px-3">Jumlah</th>
+                    <th class="py-2 px-3">A<sub>r</sub></th>
+                    <th class="py-2 px-3">Kontribusi</th>
+                    <th class="py-2 px-3">% Massa</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+        } catch (err) {
+          out.innerHTML = `<div class="p-3 rounded-xl border pill-err text-xs sm:text-sm">${err.message}</div>`;
+        }
+      }
+      document.getElementById("mr-calc-btn").addEventListener("click", runMrCalc);
+      document.getElementById("mr-input").addEventListener("keydown", (e) => { if (e.key === "Enter") runMrCalc(); });
+      document.querySelectorAll(".mr-preset").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.getElementById("mr-input").value = b.dataset.mr;
+          runMrCalc();
+        });
+      });
+
+      // ================== SIMULASI 3: JEMBATAN MOL ==================
+      const mbSub = document.getElementById("mb-substance");
+      const mbMode = document.getElementById("mb-mode");
+      const mbInput = document.getElementById("mb-input");
+      const mbLabel = document.getElementById("mb-val-label");
+
+      function fmt(num, digits = 3) {
+        if (!Number.isFinite(num)) return "0";
+        if (num === 0) return "0";
+        if (Math.abs(num) >= 1000) return num.toLocaleString("id-ID", { maximumFractionDigits: 1 });
+        return Number(num.toFixed(digits)).toString().replace(".", ",");
+      }
+
+      function updateMoleBridge() {
+        const [mrStr, sym] = mbSub.value.split("|");
+        const mr = parseFloat(mrStr);
+        const mode = mbMode.value;
+        const val = Math.max(0, parseFloat(mbInput.value) || 0);
+
+        const labelMap = {
+          mass: "Nilai Input (gram)",
+          mol: "Nilai Input (mol)",
+          stp: "Volume STP (liter)",
+          rtp: "Volume RTP (liter)",
+          particles: "Partikel (× 10²³)"
+        };
+        mbLabel.textContent = labelMap[mode];
+
+        let n = 0;
+        let step1 = "";
+        if (mode === "mass") { n = val / mr; step1 = `n = m / M<sub>r</sub> = ${val} / ${mr} = <strong>${fmt(n)} mol</strong>`; }
+        else if (mode === "mol") { n = val; step1 = `Diketahui langsung: n = <strong>${fmt(n)} mol</strong>`; }
+        else if (mode === "stp") { n = val / 22.4; step1 = `n = V<sub>STP</sub> / 22,4 = ${val} / 22,4 = <strong>${fmt(n)} mol</strong>`; }
+        else if (mode === "rtp") { n = val / 24; step1 = `n = V<sub>RTP</sub> / 24 = ${val} / 24 = <strong>${fmt(n)} mol</strong>`; }
+        else if (mode === "particles") { n = val / 6.02; step1 = `n = N / L = (${val}×10²³) / (6,02×10²³) = <strong>${fmt(n)} mol</strong>`; }
+
+        const mass = n * mr;
+        const stp = n * 22.4;
+        const rtp = n * 24;
+        const part = n * 6.02;
+
+        const items = [
+          { key: "mol", title: "Mol (n)", value: fmt(n), unit: "mol" },
+          { key: "mass", title: "Massa (m)", value: fmt(mass, 2), unit: "gram" },
+          { key: "stp", title: "Vol. STP", value: fmt(stp, 2), unit: "L (0°C)" },
+          { key: "rtp", title: "Vol. RTP", value: fmt(rtp, 2), unit: "L (25°C)" },
+          { key: "particles", title: "Partikel (N)", value: fmt(part, 2) + "×10²³", unit: "partikel" }
+        ];
+
+        document.getElementById("mb-cards").innerHTML = items.map((it) => `
+          <div class="p-3 rounded-xl border ${it.key === mode ? "border-[var(--primary)] bg-[var(--secondary)]" : "border-[var(--border)] bg-[var(--background)]"}">
+            <div class="text-xs text-[var(--muted-foreground)]">${it.title}</div>
+            <div class="text-base font-bold tabular mt-0.5">${it.value}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${it.unit}</div>
+          </div>
+        `).join("");
+
+        document.getElementById("mb-formula-log").innerHTML = `
+          <div><strong>Langkah 1 (Cari Mol ${sym}):</strong> ${step1}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">
+            <strong>Langkah 2 (Konversi):</strong>
+            m = ${fmt(n)} × ${mr} = ${fmt(mass, 2)} g ·
+            V<sub>STP</sub> = ${fmt(n)} × 22,4 = ${fmt(stp, 2)} L ·
+            V<sub>RTP</sub> = ${fmt(n)} × 24 = ${fmt(rtp, 2)} L ·
+            N = ${fmt(n)} × 6,02×10²³ = ${fmt(part, 2)}×10²³ partikel
+          </div>
+        `;
+      }
+      mbSub.addEventListener("change", updateMoleBridge);
+      mbMode.addEventListener("change", updateMoleBridge);
+      mbInput.addEventListener("input", updateMoleBridge);
+
+      // ================== SIMULASI 4: PENYETARAAN REAKSI ==================
+      const BAL_EQS = [
+        {
+          title: "1. Pembentukan Air (Mudah)",
+          reactants: [{ f: "H₂", atoms: { H: 2 } }, { f: "O₂", atoms: { O: 2 } }],
+          products: [{ f: "H₂O", atoms: { H: 2, O: 1 } }],
+          hint: "Jumlah O di kiri ada 2, di kanan baru 1. Mulai dengan memberi koefisien 2 pada H₂O, lalu sesuaikan H₂."
+        },
+        {
+          title: "2. Sintesis Amonia (Mudah)",
+          reactants: [{ f: "N₂", atoms: { N: 2 } }, { f: "H₂", atoms: { H: 2 } }],
+          products: [{ f: "NH₃", atoms: { N: 1, H: 3 } }],
+          hint: "Setarakan N dulu (2 NH₃ di kanan). Kemudian hitung total H di kanan (2×3 = 6) → butuh 3 H₂."
+        },
+        {
+          title: "3. Pembakaran Metana (Sedang)",
+          reactants: [{ f: "CH₄", atoms: { C: 1, H: 4 } }, { f: "O₂", atoms: { O: 2 } }],
+          products: [{ f: "CO₂", atoms: { C: 1, O: 2 } }, { f: "H₂O", atoms: { H: 2, O: 1 } }],
+          hint: "Ikuti KAHO: C sudah 1=1. H di kiri 4 → beri 2 pada H₂O. Total O di kanan = 2 + 2 = 4 → beri 2 pada O₂."
+        },
+        {
+          title: "4. Aluminium + Asam Klorida (Menantang)",
+          reactants: [{ f: "Al", atoms: { Al: 1 } }, { f: "HCl", atoms: { H: 1, Cl: 1 } }],
+          products: [{ f: "AlCl₃", atoms: { Al: 1, Cl: 3 } }, { f: "H₂", atoms: { H: 2 } }],
+          hint: "Cl muncul kelipatan 3 di AlCl₃, sedangkan H kelipatan 2 di H₂. Gunakan KPK(2,3) = 6 untuk HCl!"
+        },
+        {
+          title: "5. Pembakaran Propana (Menantang)",
+          reactants: [{ f: "C₃H₈", atoms: { C: 3, H: 8 } }, { f: "O₂", atoms: { O: 2 } }],
+          products: [{ f: "CO₂", atoms: { C: 1, O: 2 } }, { f: "H₂O", atoms: { H: 2, O: 1 } }],
+          hint: "Mulai dari 1 C₃H₈ → butuh 3 CO₂ dan 4 H₂O. Total O di kanan = 3×2 + 4×1 = 10 → 5 O₂."
+        }
+      ];
+
+      let balIdx = 0;
+      let balCoeffs = [];
+      const balSelect = document.getElementById("bal-select");
+      BAL_EQS.forEach((eq, i) => {
+        const opt = document.createElement("option");
+        opt.value = i; opt.textContent = eq.title;
+        balSelect.appendChild(opt);
+      });
+
+      function loadBalance(idx) {
+        balIdx = idx;
+        balSelect.value = idx;
+        const eq = BAL_EQS[idx];
+        balCoeffs = new Array(eq.reactants.length + eq.products.length).fill(1);
+        document.getElementById("bal-hint-box").classList.add("hidden");
+        renderBalance();
+      }
+
+      function renderBalance() {
+        const eq = BAL_EQS[balIdx];
+        const eqDiv = document.getElementById("bal-equation");
+
+        const renderTerm = (item, globalIdx) => `
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+            <button data-bidx="${globalIdx}" data-bdir="-1" type="button" class="w-6 h-6 rounded border border-[var(--border)] hover:bg-[var(--secondary)] font-bold text-sm leading-none">−</button>
+            <span class="w-5 text-center font-bold tabular text-sm">${balCoeffs[globalIdx]}</span>
+            <button data-bidx="${globalIdx}" data-bdir="1" type="button" class="w-6 h-6 rounded border border-[var(--border)] hover:bg-[var(--secondary)] font-bold text-sm leading-none">+</button>
+            <span class="chem-eq font-bold text-sm sm:text-base pl-1">${item.f}</span>
+          </div>
+        `;
+
+        const leftHtml = eq.reactants.map((r, i) => renderTerm(r, i)).join(`<span class="font-bold text-lg text-[var(--muted-foreground)]">+</span>`);
+        const rightHtml = eq.products.map((p, i) => renderTerm(p, eq.reactants.length + i)).join(`<span class="font-bold text-lg text-[var(--muted-foreground)]">+</span>`);
+        eqDiv.innerHTML = `${leftHtml}<span class="font-bold text-xl px-1">→</span>${rightHtml}`;
+
+        eqDiv.querySelectorAll("[data-bidx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const gi = parseInt(btn.dataset.bidx, 10);
+            const dir = parseInt(btn.dataset.bdir, 10);
+            balCoeffs[gi] = Math.max(1, Math.min(12, balCoeffs[gi] + dir));
+            renderBalance();
+          });
+        });
+
+        // Count atoms
+        const leftAtoms = {};
+        const rightAtoms = {};
+        const allEls = new Set();
+        eq.reactants.forEach((r, i) => {
+          for (const el in r.atoms) {
+            allEls.add(el);
+            leftAtoms[el] = (leftAtoms[el] || 0) + r.atoms[el] * balCoeffs[i];
+          }
+        });
+        eq.products.forEach((p, i) => {
+          const c = balCoeffs[eq.reactants.length + i];
+          for (const el in p.atoms) {
+            allEls.add(el);
+            rightAtoms[el] = (rightAtoms[el] || 0) + p.atoms[el] * c;
+          }
+        });
+
+        let allBalanced = true;
+        const atomsHtml = Array.from(allEls).map((el) => {
+          const l = leftAtoms[el] || 0;
+          const r = rightAtoms[el] || 0;
+          const ok = l === r;
+          if (!ok) allBalanced = false;
+          return `
+            <div class="p-3 rounded-xl border ${ok ? "pill-ok" : "pill-err"} flex items-center justify-between text-xs sm:text-sm">
+              <span class="font-bold">Atom ${el}</span>
+              <span class="tabular font-semibold">Kiri ${l} ${ok ? "=" : "≠"} Kanan ${r}</span>
+            </div>
+          `;
+        }).join("");
+        document.getElementById("bal-atoms").innerHTML = atomsHtml;
+
+        // Check simplest ratio GCD
+        const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+        const gAll = balCoeffs.reduce((acc, v) => gcd(acc, v));
+
+        const banner = document.getElementById("bal-banner");
+        if (allBalanced && gAll === 1) {
+          banner.className = "text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg border pill-ok";
+          banner.textContent = "✓ Persamaan Setara & Paling Sederhana!";
+        } else if (allBalanced) {
+          banner.className = "text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg border pill-warn";
+          banner.textContent = `Setara, tetapi semua koefisien masih bisa dibagi ${gAll}.`;
+        } else {
+          banner.className = "text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg border pill-err";
+          banner.textContent = "Belum setara — sesuaikan koefisien hingga semua hijau.";
+        }
+      }
+
+      balSelect.addEventListener("change", () => loadBalance(parseInt(balSelect.value, 10)));
+      document.getElementById("bal-reset-btn").addEventListener("click", () => loadBalance(balIdx));
+      document.getElementById("bal-next-btn").addEventListener("click", () => loadBalance((balIdx + 1) % BAL_EQS.length));
+      document.getElementById("bal-hint-btn").addEventListener("click", () => {
+        const hb = document.getElementById("bal-hint-box");
+        hb.textContent = "Petunjuk: " + BAL_EQS[balIdx].hint;
+        hb.classList.remove("hidden");
+      });
+
+      // ================== SIMULASI 5: PEREAKSI PEMBATAS & MRS ==================
+      const LIM_RXNS = {
+        nh3: {
+          a: { name: "N₂", koef: 1, color: "var(--chart-1)" },
+          b: { name: "H₂", koef: 3, color: "var(--chart-2)" },
+          products: [{ name: "NH₃", koef: 2, color: "var(--success)" }]
+        },
+        h2o: {
+          a: { name: "H₂", koef: 2, color: "var(--chart-1)" },
+          b: { name: "O₂", koef: 1, color: "var(--chart-2)" },
+          products: [{ name: "H₂O", koef: 2, color: "var(--success)" }]
+        },
+        ch4: {
+          a: { name: "CH₄", koef: 1, color: "var(--chart-1)" },
+          b: { name: "O₂", koef: 2, color: "var(--chart-2)" },
+          products: [
+            { name: "CO₂", koef: 1, color: "var(--chart-3)" },
+            { name: "H₂O", koef: 2, color: "var(--success)" }
+          ]
+        }
+      };
+
+      const limSel = document.getElementById("lim-reaction");
+      const limA = document.getElementById("lim-a");
+      const limB = document.getElementById("lim-b");
+
+      function molBadge(label, color, faded = false) {
+        return `<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-bold border" style="background: color-mix(in srgb, ${color} ${faded ? "12%" : "22%"}, transparent); border-color:${color}; opacity:${faded ? 0.72 : 1};">${label}</span>`;
+      }
+
+      function updateLimiting() {
+        const r = LIM_RXNS[limSel.value];
+        const nA = parseInt(limA.value, 10);
+        const nB = parseInt(limB.value, 10);
+
+        document.getElementById("lim-a-label").textContent = `Mol Awal ${r.a.name} (koef ${r.a.koef})`;
+        document.getElementById("lim-b-label").textContent = `Mol Awal ${r.b.name} (koef ${r.b.koef})`;
+        document.getElementById("lim-a-val").textContent = `${nA} mol`;
+        document.getElementById("lim-b-val").textContent = `${nB} mol`;
+
+        const ratioA = nA / r.a.koef;
+        const ratioB = nB / r.b.koef;
+        const x = Math.min(ratioA, ratioB);
+
+        const isAEqB = Math.abs(ratioA - ratioB) < 1e-6;
+        const pp = isAEqB ? "Keduanya habis" : ratioA < ratioB ? r.a.name : r.b.name;
+
+        document.getElementById("lim-a-ratio").textContent = `n / koef = ${nA} / ${r.a.koef} = ${fmt(ratioA, 2)}${!isAEqB && ratioA < ratioB ? " ← terkecil (PP)" : ""}`;
+        document.getElementById("lim-b-ratio").textContent = `n / koef = ${nB} / ${r.b.koef} = ${fmt(ratioB, 2)}${!isAEqB && ratioB < ratioA ? " ← terkecil (PP)" : ""}`;
+
+        const aRea = x * r.a.koef;
+        const bRea = x * r.b.koef;
+        const aSisa = nA - aRea;
+        const bSisa = nB - bRea;
+
+        const verdict = document.getElementById("lim-verdict");
+        verdict.className = `text-xs sm:text-sm p-3 rounded-xl border ${isAEqB ? "pill-ok" : "pill-warn"}`;
+        verdict.innerHTML = isAEqB
+          ? `<strong>Stoikiometris!</strong> Kedua reaktan tepat habis bereaksi (x = ${fmt(x, 2)} mol).`
+          : `<strong>Pereaksi Pembatas: ${pp}</strong> (nilai n/koef terkecil, x = ${fmt(x, 2)}). ` +
+            (aSisa > 0 ? `Tersisa <strong>${fmt(aSisa, 2)} mol ${r.a.name}</strong>.` : `Tersisa <strong>${fmt(bSisa, 2)} mol ${r.b.name}</strong>.`);
+
+        // Visual molecule chips
+        let beforeHtml = "";
+        for (let i = 0; i < nA; i++) beforeHtml += molBadge(r.a.name, r.a.color);
+        for (let i = 0; i < nB; i++) beforeHtml += molBadge(r.b.name, r.b.color);
+        document.getElementById("lim-viz-before").innerHTML = beforeHtml;
+
+        let afterHtml = "";
+        r.products.forEach((p) => {
+          const count = Math.floor(x * p.koef + 1e-6);
+          const frac = x * p.koef - count;
+          for (let i = 0; i < count; i++) afterHtml += molBadge(p.name, p.color);
+          if (frac > 0.05) afterHtml += molBadge(`${fmt(frac, 2)} ${p.name}`, p.color, true);
+        });
+        const wholeA = Math.floor(aSisa + 1e-6);
+        const fracA = aSisa - wholeA;
+        for (let i = 0; i < wholeA; i++) afterHtml += molBadge(`sisa ${r.a.name}`, r.a.color, true);
+        if (fracA > 0.05) afterHtml += molBadge(`sisa ${fmt(fracA, 2)} ${r.a.name}`, r.a.color, true);
+
+        const wholeB = Math.floor(bSisa + 1e-6);
+        const fracB = bSisa - wholeB;
+        for (let i = 0; i < wholeB; i++) afterHtml += molBadge(`sisa ${r.b.name}`, r.b.color, true);
+        if (fracB > 0.05) afterHtml += molBadge(`sisa ${fmt(fracB, 2)} ${r.b.name}`, r.b.color, true);
+        document.getElementById("lim-viz-after").innerHTML = afterHtml || `<span class="text-xs text-[var(--muted-foreground)]">—</span>`;
+
+        // MRS Table
+        const cols = [
+          { label: `${r.a.koef > 1 ? r.a.koef : ""}${r.a.name}`, m: nA, rea: `−${fmt(aRea, 2)}`, s: fmt(aSisa, 2), pp: !isAEqB && ratioA < ratioB },
+          { label: `${r.b.koef > 1 ? r.b.koef : ""}${r.b.name}`, m: nB, rea: `−${fmt(bRea, 2)}`, s: fmt(bSisa, 2), pp: !isAEqB && ratioB < ratioA },
+          ...r.products.map((p) => ({
+            label: `${p.koef > 1 ? p.koef : ""}${p.name}`, m: "—", rea: `+${fmt(x * p.koef, 2)}`, s: fmt(x * p.koef, 2), prod: true
+          }))
+        ];
+
+        document.getElementById("lim-mrs-table").innerHTML = `
+          <thead class="bg-[var(--secondary)]">
+            <tr>
+              <th class="py-2 px-3 text-left text-[var(--muted-foreground)]">Tahap (mol)</th>
+              ${cols.map((c) => `<th class="py-2 px-3 chem-eq">${c.label}${c.pp ? ' <span class="text-xs" style="color:var(--warning);">(PP)</span>' : ""}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-[var(--border)]">
+              <td class="py-2 px-3 text-left font-semibold">Mula-mula (M)</td>
+              ${cols.map((c) => `<td class="py-2 px-3 tabular">${c.m}</td>`).join("")}
+            </tr>
+            <tr class="border-t border-[var(--border)]">
+              <td class="py-2 px-3 text-left font-semibold">Reaksi (R)</td>
+              ${cols.map((c) => `<td class="py-2 px-3 tabular">${c.rea}</td>`).join("")}
+            </tr>
+            <tr class="border-t border-[var(--border)] bg-[var(--secondary)] font-bold">
+              <td class="py-2 px-3 text-left">Sisa / Akhir (S)</td>
+              ${cols.map((c) => `<td class="py-2 px-3 tabular">${c.s}</td>`).join("")}
+            </tr>
+          </tbody>
+        `;
+      }
+      limSel.addEventListener("change", updateLimiting);
+      limA.addEventListener("input", updateLimiting);
+      limB.addEventListener("input", updateLimiting);
+
+      // ================== SIMULASI 6: RE & RM ==================
+      const reC = document.getElementById("re-c");
+      const reH = document.getElementById("re-h");
+      const reO = document.getElementById("re-o");
+      const reMr = document.getElementById("re-mr");
+
+      function roundToSmallIntRatio(vals) {
+        const min = Math.min(...vals.filter((v) => v > 0));
+        if (!Number.isFinite(min) || min === 0) return vals.map(() => 0);
+        const norm = vals.map((v) => v / min);
+        for (let k = 1; k <= 6; k++) {
+          const scaled = norm.map((v) => v * k);
+          if (scaled.every((v) => Math.abs(v - Math.round(v)) < 0.08)) {
+            return scaled.map((v) => Math.round(v));
+          }
+        }
+        return norm.map((v) => Math.max(v === 0 ? 0 : 1, Math.round(v)));
+      }
+
+      function subNum(n) {
+        return n <= 1 ? "" : `<sub>${n}</sub>`;
+      }
+
+      function updateRE() {
+        const c = Math.max(0, parseFloat(reC.value) || 0);
+        const h = Math.max(0, parseFloat(reH.value) || 0);
+        const o = Math.max(0, parseFloat(reO.value) || 0);
+        const mrIn = Math.max(1, parseFloat(reMr.value) || 1);
+        const out = document.getElementById("re-output");
+
+        if (c + h + o <= 0) {
+          out.innerHTML = `<div class="p-3 rounded-xl border pill-warn text-xs">Masukkan minimal satu unsur dengan nilai > 0.</div>`;
+          return;
+        }
+
+        const nC = c / 12, nH = h / 1, nO = o / 16;
+        const [rC, rH, rO] = roundToSmallIntRatio([nC, nH, nO]);
+        const reStr = `${rC > 0 ? "C" + subNum(rC) : ""}${rH > 0 ? "H" + subNum(rH) : ""}${rO > 0 ? "O" + subNum(rO) : ""}`;
+        const mrRE = rC * 12 + rH * 1 + rO * 16;
+        const mult = Math.max(1, Math.round(mrIn / mrRE));
+        const rmStr = `${rC > 0 ? "C" + subNum(rC * mult) : ""}${rH > 0 ? "H" + subNum(rH * mult) : ""}${rO > 0 ? "O" + subNum(rO * mult) : ""}`;
+        const exactRatio = mrIn / mrRE;
+
+        out.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
+            <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">1. Mol Tiap Unsur</div>
+              <div class="text-xs sm:text-sm font-semibold tabular mt-1">
+                C=${fmt(nC, 2)} · H=${fmt(nH, 2)} · O=${fmt(nO, 2)}
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">2. Rumus Empiris (RE)</div>
+              <div class="text-lg font-bold chem-eq mt-0.5">${reStr}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">M<sub>r</sub> RE = ${mrRE}</div>
+            </div>
+            <div class="p-3 rounded-xl border border-[var(--primary)] bg-[var(--background)]">
+              <div class="text-xs text-[var(--muted-foreground)]">3. Rumus Molekul (RM)</div>
+              <div class="text-lg font-bold chem-eq mt-0.5">${rmStr}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">n = ${mrIn}/${mrRE} ≈ <strong>${mult}</strong> (${fmt(exactRatio, 2)})</div>
+            </div>
+          </div>
+        `;
+      }
+      [reC, reH, reO, reMr].forEach((inp) => inp.addEventListener("input", updateRE));
+      document.querySelectorAll(".re-preset").forEach((b) => {
+        b.addEventListener("click", () => {
+          const [c, h, o, mr] = b.dataset.re.split(",");
+          reC.value = c; reH.value = h; reO.value = o; reMr.value = mr;
+          updateRE();
+        });
+      });
+
+      // ================== SIMULASI 3B: PENGENCERAN & PENCAMPURAN ==================
+      const dilTabDil = document.getElementById("dil-tab-dilute");
+      const dilTabMix = document.getElementById("dil-tab-mix");
+      const dilPanelDil = document.getElementById("dil-panel-dilute");
+      const dilPanelMix = document.getElementById("dil-panel-mix");
+
+      dilTabDil.addEventListener("click", () => {
+        dilTabDil.classList.add("chip-active");
+        dilTabMix.classList.remove("chip-active");
+        dilPanelDil.classList.remove("hidden");
+        dilPanelMix.classList.add("hidden");
+      });
+      dilTabMix.addEventListener("click", () => {
+        dilTabMix.classList.add("chip-active");
+        dilTabDil.classList.remove("chip-active");
+        dilPanelMix.classList.remove("hidden");
+        dilPanelDil.classList.add("hidden");
+      });
+
+      const dilM1 = document.getElementById("dil-m1");
+      const dilV1 = document.getElementById("dil-v1");
+      const dilVadd = document.getElementById("dil-vadd");
+
+      function updateDilution() {
+        const m1 = parseFloat(dilM1.value);
+        const v1 = parseFloat(dilV1.value);
+        const vAdd = parseFloat(dilVadd.value);
+        const v2 = v1 + vAdd;
+        const nMmol = m1 * v1; // mmol = M * mL
+        const m2 = nMmol / v2;
+        const factor = v2 / v1;
+
+        document.getElementById("dil-m1-val").textContent = `${fmt(m1, 1)} M`;
+        document.getElementById("dil-v1-val").textContent = `${v1} mL`;
+        document.getElementById("dil-vadd-val").textContent = `${vAdd} mL`;
+
+        const h1 = Math.max(12, Math.min(92, (v1 / 1400) * 100 + 18));
+        const h2 = Math.max(12, Math.min(96, (v2 / 1400) * 100 + 18));
+        const op1 = Math.max(0.18, Math.min(0.92, m1 / 4.2 + 0.14));
+        const op2 = Math.max(0.10, Math.min(0.92, m2 / 4.2 + 0.14));
+
+        const liq1 = document.getElementById("dil-liq-1");
+        const liq2 = document.getElementById("dil-liq-2");
+        liq1.style.height = h1 + "%";
+        liq1.style.opacity = op1.toFixed(2);
+        liq2.style.height = h2 + "%";
+        liq2.style.opacity = op2.toFixed(2);
+
+        document.getElementById("dil-cap-1").textContent = `${fmt(m1, 2)} M · ${v1} mL`;
+        document.getElementById("dil-cap-2").textContent = `${fmt(m2, 2)} M · ${v2} mL`;
+
+        document.getElementById("dil-calc-log").innerHTML = `
+          <div><strong>M₁·V₁ = M₂·V₂</strong> → ${fmt(m1, 1)} × ${v1} = M₂ × ${v2}</div>
+          <div>M₂ = ${fmt(nMmol, 1)} / ${v2} = <strong>${fmt(m2, 3)} M</strong></div>
+        `;
+
+        document.getElementById("dil-metrics").innerHTML = `
+          <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Mol Tetap</div>
+            <div class="font-bold tabular">${fmt(nMmol, 1)} mmol</div>
+          </div>
+          <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Volume Akhir</div>
+            <div class="font-bold tabular">${v2} mL</div>
+          </div>
+          <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Faktor Encer</div>
+            <div class="font-bold tabular">${fmt(factor, 2)}×</div>
+          </div>
+        `;
+      }
+      [dilM1, dilV1, dilVadd].forEach((el) => el.addEventListener("input", updateDilution));
+
+      const mixM1 = document.getElementById("mix-m1");
+      const mixV1 = document.getElementById("mix-v1");
+      const mixM2 = document.getElementById("mix-m2");
+      const mixV2 = document.getElementById("mix-v2");
+
+      function updateMixing() {
+        const m1 = parseFloat(mixM1.value), v1 = parseFloat(mixV1.value);
+        const m2 = parseFloat(mixM2.value), v2 = parseFloat(mixV2.value);
+        const n1 = m1 * v1, n2 = m2 * v2;
+        const nTot = n1 + n2, vTot = v1 + v2;
+        const mMix = nTot / vTot;
+
+        document.getElementById("mix-m1-val").textContent = `${fmt(m1, 1)} M`;
+        document.getElementById("mix-v1-val").textContent = `${v1} mL`;
+        document.getElementById("mix-m2-val").textContent = `${fmt(m2, 1)} M`;
+        document.getElementById("mix-v2-val").textContent = `${v2} mL`;
+
+        document.getElementById("mix-calc-log").innerHTML = `
+          <div>n₁ = ${fmt(m1,1)}×${v1} = <strong>${fmt(n1,1)} mmol</strong> · n₂ = ${fmt(m2,1)}×${v2} = <strong>${fmt(n2,1)} mmol</strong></div>
+          <div>M<sub>camp</sub> = ${fmt(nTot,1)} / ${vTot} = <strong>${fmt(mMix, 2)} M</strong></div>
+        `;
+        document.getElementById("mix-result-cards").innerHTML = `
+          <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Total Mol</div>
+            <div class="font-bold tabular">${fmt(nTot, 1)} mmol</div>
+          </div>
+          <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Total Vol.</div>
+            <div class="font-bold tabular">${vTot} mL</div>
+          </div>
+          <div class="p-2 rounded-lg border border-[var(--primary)] bg-[var(--secondary)]">
+            <div class="text-[var(--muted-foreground)]">M Campuran</div>
+            <div class="font-bold tabular">${fmt(mMix, 2)} M</div>
+          </div>
+        `;
+        const p1 = (n1 / nTot) * 100;
+        document.getElementById("mix-visual-bar").innerHTML = `
+          <div style="width:${p1}%; background:var(--chart-1);" title="n₁: ${fmt(n1,1)} mmol (${fmt(p1,1)}%)"></div>
+          <div style="width:${100 - p1}%; background:var(--chart-2);" title="n₂: ${fmt(n2,1)} mmol (${fmt(100-p1,1)}%)"></div>
+        `;
+      }
+      [mixM1, mixV1, mixM2, mixV2].forEach((el) => el.addEventListener("input", updateMixing));
+
+      // ================== SIMULASI 7: AIR KRISTAL (HIDRAT) ==================
+      const HYDRATES = {
+        cuso4: { name: "CuSO₄·5H₂O", anhyd: "CuSO₄", mrAnhyd: 159.5, x: 5, rgbStart: [37, 99, 235], rgbEnd: [232, 236, 242], note: "Kristal biru berubah menjadi serbuk putih anhidrat." },
+        mgso4: { name: "MgSO₄·7H₂O", anhyd: "MgSO₄", mrAnhyd: 120, x: 7, rgbStart: [215, 226, 235], rgbEnd: [242, 242, 240], note: "Garam Epsom melepaskan 7 molekul air per satuan." },
+        na2co3: { name: "Na₂CO₃·10H₂O", anhyd: "Na₂CO₃", mrAnhyd: 106, x: 10, rgbStart: [200, 220, 235], rgbEnd: [244, 244, 242], note: "Soda cuci mengering menjadi serbuk putih ringan." },
+        caso4: { name: "CaSO₄·2H₂O", anhyd: "CaSO₄", mrAnhyd: 136, x: 2, rgbStart: [224, 218, 208], rgbEnd: [246, 244, 238], note: "Gipsum kehilangan air kristal menjadi kalsium sulfat anhidrat." }
+      };
+      let activeHydKey = "cuso4";
+      const hydMass = document.getElementById("hyd-mass");
+      const hydHeat = document.getElementById("hyd-heat");
+
+      function updateHydrate() {
+        const h = HYDRATES[activeHydKey];
+        const mInit = parseFloat(hydMass.value);
+        const heatPct = parseFloat(hydHeat.value) / 100;
+        const mrHyd = h.mrAnhyd + h.x * 18;
+        const molSalt = mInit / mrHyd;
+        const mAnhyd = molSalt * h.mrAnhyd;
+        const mWaterMax = molSalt * h.x * 18;
+        const mWaterLost = mWaterMax * heatPct;
+        const mNow = mInit - mWaterLost;
+        const molWaterLost = mWaterLost / 18;
+        const xMeasured = molWaterLost / molSalt;
+
+        document.getElementById("hyd-mass-val").textContent = `${fmt(mInit, 1)} g`;
+        document.getElementById("hyd-heat-val").textContent = `${Math.round(heatPct * 100)}%`;
+
+        // Color interpolation for crystals
+        const r = Math.round(h.rgbStart[0] + (h.rgbEnd[0] - h.rgbStart[0]) * heatPct);
+        const g = Math.round(h.rgbStart[1] + (h.rgbEnd[1] - h.rgbStart[1]) * heatPct);
+        const b = Math.round(h.rgbStart[2] + (h.rgbEnd[2] - h.rgbStart[2]) * heatPct);
+        document.getElementById("hyd-crystals").setAttribute("fill", `rgb(${r},${g},${b})`);
+        document.getElementById("hyd-steam").setAttribute("opacity", (heatPct * 0.9).toFixed(2));
+        document.getElementById("hyd-flame").setAttribute("opacity", heatPct > 0 ? Math.max(0.35, heatPct).toFixed(2) : "0");
+
+        document.getElementById("hyd-metrics").innerHTML = `
+          <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">Massa Padatan</div>
+            <div class="font-bold tabular">${fmt(mNow, 2)} g</div>
+          </div>
+          <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">H₂O Menguap</div>
+            <div class="font-bold tabular">${fmt(mWaterLost, 2)} g</div>
+          </div>
+          <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <div class="text-[var(--muted-foreground)]">% Air Keluar</div>
+            <div class="font-bold tabular">${fmt((mWaterLost / mInit) * 100, 1)}%</div>
+          </div>
+        `;
+
+        document.getElementById("hyd-step-log").innerHTML = `
+          <div>• n(${h.anhyd}) = ${fmt(mAnhyd, 2)} / ${h.mrAnhyd} = <strong>${fmt(molSalt, 3)} mol</strong></div>
+          <div>• n(H₂O menguap) = ${fmt(mWaterLost, 2)} / 18 = <strong>${fmt(molWaterLost, 3)} mol</strong></div>
+          <div>• x = n(H₂O) / n(${h.anhyd}) = <strong>${fmt(xMeasured, 2)}</strong></div>
+        `;
+
+        const badge = document.getElementById("hyd-result-badge");
+        if (heatPct >= 0.99) {
+          badge.className = "text-xs font-semibold p-2 rounded-lg border pill-ok";
+          badge.textContent = `✓ Pemanasan sempurna! Rumus terukur: ${h.name} (x = ${h.x}). ${h.note}`;
+        } else if (heatPct === 0) {
+          badge.className = "text-xs font-semibold p-2 rounded-lg border pill-warn";
+          badge.textContent = `Belum dipanaskan — air kristal masih terikat seluruhnya.`;
+        } else {
+          badge.className = "text-xs font-semibold p-2 rounded-lg border pill-warn";
+          badge.textContent = `Baru terlepas ${fmt(xMeasured, 2)} mol H₂O per mol garam. Lanjutkan pemanasan hingga 100%.`;
+        }
+      }
+
+      document.querySelectorAll(".hyd-preset").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeHydKey = btn.dataset.hyd;
+          document.querySelectorAll(".hyd-preset").forEach((b) => b.classList.toggle("chip-active", b === btn));
+          updateHydrate();
+        });
+      });
+      hydMass.addEventListener("input", updateHydrate);
+      hydHeat.addEventListener("input", updateHydrate);
+      document.getElementById("hyd-reset-btn").addEventListener("click", () => { hydHeat.value = 0; updateHydrate(); });
+      document.getElementById("hyd-heat-btn").addEventListener("click", () => { hydHeat.value = 100; updateHydrate(); });
+
+      // ================== QUIZ RENDERING ==================
+      let activeQFilter = "all";
+
+      function buildQuestionCard(q, indexLabel) {
+        const chosen = state.answers[q.id];
+        const answered = chosen !== undefined;
+        const isCorrect = chosen === q.ans;
+
+        const card = document.createElement("article");
+        card.className = "bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 space-y-3";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="soft-badge font-semibold">${indexLabel}</span>
+              ${q.hots ? `<span class="hots-badge">HOTS · UTBK</span>` : ""}
+            </div>
+            <button type="button" class="hint-toggle text-xs font-semibold text-[var(--muted-foreground)] hover:underline">Lihat Petunjuk</button>
+          </div>
+          <p class="text-sm sm:text-base font-medium leading-snug">${q.q}</p>
+          <div class="hint-box hidden text-xs p-2.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-[var(--muted-foreground)]">
+            <strong>Petunjuk:</strong> ${q.hint}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${q.opts.map((opt, oi) => {
+              let cls = "border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]";
+              if (answered) {
+                if (oi === q.ans) cls = "status-ok font-semibold";
+                else if (oi === chosen) cls = "status-err";
+              }
+              return `<button type="button" data-oi="${oi}" class="opt-btn text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition flex items-center gap-2 ${cls}">
+                <span class="w-5 h-5 rounded-full border border-[var(--border)] flex items-center justify-center text-xs font-bold shrink-0">${String.fromCharCode(65 + oi)}</span>
+                <span>${opt}</span>
+              </button>`;
+            }).join("")}
+          </div>
+          ${answered ? `
+            <div class="p-3 rounded-xl border text-xs sm:text-sm ${isCorrect ? "pill-ok" : "pill-err"}">
+              <strong>${isCorrect ? "Benar! " : "Kurang tepat. "}</strong>${q.exp}
+            </div>
+          ` : ""}
+        `;
+
+        card.querySelector(".hint-toggle").addEventListener("click", () => {
+          card.querySelector(".hint-box").classList.toggle("hidden");
+        });
+        card.querySelectorAll(".opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.answers[q.id] = parseInt(btn.dataset.oi, 10);
+            saveState();
+            renderAllQuizzes();
+            updateScoreUI();
+          });
+        });
+        return card;
+      }
+
+      function renderMiniQuiz(containerId, filterFn) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        const subset = BANK_QUESTIONS.filter(filterFn);
+        box.innerHTML = `<div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] px-1">Cek Pemahaman Cepat (${subset.length} soal)</div>`;
+        subset.forEach((q, i) => box.appendChild(buildQuestionCard(q, `Cek ${i + 1}`)));
+      }
+
+      function renderAllQuizzes() {
+        renderMiniQuiz("mini-quiz-laws", (q) => q.topic === "laws" && !q.hots);
+        renderMiniQuiz("mini-quiz-mole", (q) => q.topic === "mole" && !q.hots);
+        renderMiniQuiz("mini-quiz-balancing", (q) => q.id === "q7");
+        renderMiniQuiz("mini-quiz-limiting", (q) => q.id === "q8");
+        renderMiniQuiz("mini-quiz-empirical", (q) => q.topic === "empirical");
+
+        const list = document.getElementById("quiz-list");
+        list.innerHTML = "";
+        const filtered = activeQFilter === "all"
+          ? BANK_QUESTIONS
+          : activeQFilter === "hots"
+            ? BANK_QUESTIONS.filter((q) => !!q.hots)
+            : BANK_QUESTIONS.filter((q) => q.topic === activeQFilter);
+        filtered.forEach((q, i) => list.appendChild(buildQuestionCard(q, `Soal ${i + 1}`)));
+      }
+
+      document.querySelectorAll(".qfilter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeQFilter = btn.dataset.qfilter;
+          document.querySelectorAll(".qfilter-btn").forEach((b) => b.classList.toggle("chip-active", b === btn));
+          renderAllQuizzes();
+        });
+      });
+
+      document.getElementById("quiz-reset-all").addEventListener("click", () => {
+        state.answers = {};
+        saveState();
+        renderAllQuizzes();
+        updateScoreUI();
+      });
+
+      // ================== GENERATOR SOAL NUMERIK ACAK (5 TIPE) ==================
+      let currentGen = null;
+      function generateNumericQuestion() {
+        const type = Math.floor(Math.random() * 5);
+        const substances = [
+          { name: "CO₂", mr: 44 }, { name: "O₂", mr: 32 },
+          { name: "NH₃", mr: 17 }, { name: "CH₄", mr: 16 }, { name: "H₂O", mr: 18 }
+        ];
+        const sub = substances[Math.floor(Math.random() * substances.length)];
+
+        if (type === 0) {
+          const mol = [0.25, 0.5, 0.75, 1.2, 1.5, 2, 2.5][Math.floor(Math.random() * 7)];
+          const mass = mol * sub.mr;
+          currentGen = {
+            text: `Berapa <strong>jumlah mol</strong> yang terdapat dalam <strong>${fmt(mass, 2)} gram ${sub.name}</strong> (M<sub>r</sub> = ${sub.mr})?`,
+            ans: mol, unit: "mol",
+            exp: `n = m / M<sub>r</sub> = ${fmt(mass, 2)} / ${sub.mr} = <strong>${fmt(mol, 2)} mol</strong>.`
+          };
+        } else if (type === 1) {
+          const mol = [0.2, 0.25, 0.4, 0.5, 0.75, 1.5, 2][Math.floor(Math.random() * 7)];
+          const mass = mol * sub.mr;
+          const vol = mol * 22.4;
+          currentGen = {
+            text: `Berapa <strong>volume gas ${sub.name}</strong> (dalam liter, keadaan <strong>STP</strong>) yang dihasilkan dari <strong>${fmt(mass, 2)} gram</strong> gas tersebut? (M<sub>r</sub> = ${sub.mr})`,
+            ans: vol, unit: "liter",
+            exp: `n = ${fmt(mass, 2)} / ${sub.mr} = ${fmt(mol, 2)} mol. V<sub>STP</sub> = ${fmt(mol, 2)} × 22,4 = <strong>${fmt(vol, 2)} L</strong>.`
+          };
+        } else if (type === 2) {
+          const nN2 = Math.floor(Math.random() * 4) + 1;
+          const nH2 = (Math.floor(Math.random() * 4) + 1) * 3;
+          const x = Math.min(nN2 / 1, nH2 / 3);
+          const nh3 = x * 2;
+          currentGen = {
+            text: `Pada reaksi <code class="chem-eq">N₂ + 3H₂ → 2NH₃</code>, dicampurkan <strong>${nN2} mol N₂</strong> dan <strong>${nH2} mol H₂</strong>. Berapa <strong>mol NH₃</strong> yang terbentuk?`,
+            ans: nh3, unit: "mol",
+            exp: `Cek PP: N₂ = ${nN2}/1 = ${nN2}; H₂ = ${nH2}/3 = ${nH2 / 3}. Nilai terkecil x = ${x}. Maka mol NH₃ = 2 × ${x} = <strong>${nh3} mol</strong>.`
+          };
+        } else if (type === 3) {
+          // Pengenceran: berapa mL air yang harus ditambahkan
+          const m1 = [1.0, 2.0, 3.0, 4.0][Math.floor(Math.random() * 4)];
+          const v1 = [50, 100, 150, 200][Math.floor(Math.random() * 4)];
+          const mult = [2, 4, 5][Math.floor(Math.random() * 3)];
+          const m2 = m1 / mult;
+          const v2 = v1 * mult;
+          const vAdd = v2 - v1;
+          currentGen = {
+            text: `Berapa <strong>mL air</strong> yang harus ditambahkan ke dalam <strong>${v1} mL larutan ${fmt(m1, 1)} M</strong> agar konsentrasinya turun menjadi <strong>${fmt(m2, 2)} M</strong>?`,
+            ans: vAdd, unit: "mL",
+            exp: `M₁V₁ = M₂V₂ → ${fmt(m1,1)} × ${v1} = ${fmt(m2,2)} × V₂ → V₂ = ${v2} mL. Air ditambahkan = V₂ − V₁ = ${v2} − ${v1} = <strong>${vAdd} mL</strong>.`
+          };
+        } else {
+          // Hidrat: tentukan nilai x
+          const salt = [
+            { name: "CuSO₄", mr: 159.5, x: [3, 5][Math.floor(Math.random() * 2)] },
+            { name: "MgSO₄", mr: 120, x: [5, 7][Math.floor(Math.random() * 2)] },
+            { name: "Na₂CO₃", mr: 106, x: [7, 10][Math.floor(Math.random() * 2)] }
+          ][Math.floor(Math.random() * 3)];
+          const nSalt = [0.1, 0.2][Math.floor(Math.random() * 2)];
+          const mAnhyd = nSalt * salt.mr;
+          const mWater = nSalt * salt.x * 18;
+          const mHyd = mAnhyd + mWater;
+          currentGen = {
+            text: `Sebanyak <strong>${fmt(mHyd, 2)} g hidrat ${salt.name}·xH₂O</strong> dipanaskan hingga massa tetap <strong>${fmt(mAnhyd, 2)} g</strong>. (M<sub>r</sub> ${salt.name}=${salt.mr}, H₂O=18). Tentukan nilai <strong>x</strong>!`,
+            ans: salt.x, unit: "(nilai x)",
+            exp: `m(H₂O) = ${fmt(mHyd,2)} − ${fmt(mAnhyd,2)} = ${fmt(mWater,2)} g → n(H₂O) = ${fmt(nSalt * salt.x, 2)} mol. n(${salt.name}) = ${fmt(nSalt, 2)} mol. Jadi x = ${fmt(nSalt * salt.x, 2)} / ${fmt(nSalt, 2)} = <strong>${salt.x}</strong>.`
+          };
+        }
+
+        document.getElementById("gen-question").innerHTML = currentGen.text;
+        document.getElementById("gen-unit").textContent = currentGen.unit;
+        document.getElementById("gen-answer").value = "";
+        const fb = document.getElementById("gen-feedback");
+        fb.classList.add("hidden");
+      }
+
+      document.getElementById("gen-new-btn").addEventListener("click", generateNumericQuestion);
+      document.getElementById("gen-check-btn").addEventListener("click", () => {
+        const val = parseFloat(document.getElementById("gen-answer").value);
+        const fb = document.getElementById("gen-feedback");
+        if (!Number.isFinite(val)) {
+          fb.className = "text-xs sm:text-sm p-3.5 rounded-xl border pill-warn";
+          fb.innerHTML = "Ketik angka jawaban terlebih dahulu.";
+          fb.classList.remove("hidden");
+          return;
+        }
+        const ok = Math.abs(val - currentGen.ans) <= Math.max(0.05, currentGen.ans * 0.02);
+        fb.className = `text-xs sm:text-sm p-3.5 rounded-xl border ${ok ? "pill-ok" : "pill-err"}`;
+        fb.innerHTML = `<strong>${ok ? "Tepat sekali! " : "Belum tepat. "}</strong>Jawaban yang benar: <strong>${fmt(currentGen.ans, 2)} ${currentGen.unit}</strong>.<br>${currentGen.exp}`;
+        fb.classList.remove("hidden");
+      });
+
+      // Theme & Print listeners
+      document.getElementById("theme-toggle-desktop").addEventListener("click", cycleTheme);
+      document.getElementById("theme-toggle-mobile").addEventListener("click", cycleTheme);
+      document.getElementById("print-pdf-desktop").addEventListener("click", () => window.print());
+      document.getElementById("print-pdf-mobile").addEventListener("click", () => window.print());
+
+      // ================== INIT ==================
+      applyTheme(state.theme || "auto");
+      goTo(state.chapter || "laws");
+      updateLP();
+      runMrCalc();
+      updateMoleBridge();
+      updateDilution();
+      updateMixing();
+      loadBalance(0);
+      updateLimiting();
+      updateRE();
+      updateHydrate();
+      renderAllQuizzes();
+      generateNumericQuestion();
+    })();
+  </script>
+</body>
+</html>
